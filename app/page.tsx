@@ -22,7 +22,17 @@ export default function Home() {
           <Link className="login" href="/login">Log in</Link>
           <Link className="nav-cta" href="/sign-up">Join now</Link>
         </div>
-        <label className="menu-button" aria-label="Open menu"><input type="checkbox" /><span /><span /><span /></label>
+        <details className="mobile-menu">
+          <summary aria-label="Open navigation menu"><span /><span /><span /></summary>
+          <nav className="mobile-links" aria-label="Mobile navigation">
+            <Link href="#programs">Programs</Link>
+            <Link href="#coaches">Coaches</Link>
+            <Link href="/shop">Shop</Link>
+            <Link href="/talks">BME Talks</Link>
+            <Link href="#about">About</Link>
+            <Link href="/login">Log in / Sign up</Link>
+          </nav>
+        </details>
       </header>
 
       <section className="hero">
