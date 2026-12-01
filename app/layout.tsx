@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "BME — Body Mind Energy",
-  description: "Yoga, personal training, coach-led programs, and a stronger community.",
+  description: "BME helps you build strength, move better, reduce stress, and develop lifelong healthy habits through aerobics, strength training, yoga, wellness talks, and practical gym education.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
