@@ -49,6 +49,9 @@ export function SiteHeader() {
           <Link href="/sign-up">Join BME</Link>
         </nav>
       </details>
+      <nav className="mobile-category-scroll" aria-label="Scrollable categories">
+        {primaryNavigation.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
+      </nav>
     </header>
   );
 }

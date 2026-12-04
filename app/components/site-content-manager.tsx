@@ -127,7 +127,7 @@ function ValueEditor({ value, label, path, onChange }: ValueEditorProps) {
 
   const inputId = `site-content-${path.map(String).join("-")}`;
   if (path[path.length - 1] === "status") {
-    const statuses = ["Available Now", "Coming Soon", "Enquire", "Future Development"];
+    const statuses = ["Available Now", "Enquire", "Future Development"];
     return (
       <label className="site-content-field" htmlFor={inputId}>
         {label}
@@ -253,7 +253,7 @@ export default function SiteContentManager({
 
       <details className="site-content-group">
         <summary>Page catalogues</summary>
-        <p>Edit the descriptions and availability labels used for fitness, coaching, education, online programmes, community events, and corporate wellness. Keep unconfirmed details marked Enquire, Coming Soon, or Future Development.</p>
+        <p>Edit the descriptions and availability labels used for fitness, coaching, education, online programmes, community events, and corporate wellness. Mark offerings Enquire until their schedules, delivery details, and availability are confirmed.</p>
         <ValueEditor value={content.catalogue} label="Page catalogues" path={["catalogue"]} onChange={update} />
       </details>
 

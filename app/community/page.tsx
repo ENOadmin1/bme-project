@@ -18,7 +18,7 @@ export default async function CommunityPage() {
       lead="BME’s community vision brings people together around fitness, yoga, wellness, conscious living, and shared progress."
     >
       <section className="category-feature">
-        <OfferingStatus>Coming soon</OfferingStatus>
+        <OfferingStatus>Enquire</OfferingStatus>
         <h2>Events and gatherings.</h2>
         <p>BME plans to bring people together through fitness, yoga, wellness, and conscious-living activities. Events may create a shared place to move, learn, and connect with others who are exploring similar interests.</p>
         <p>Event dates, locations, registration details, organisers, and retreat availability have not yet been announced.</p>
@@ -53,7 +53,7 @@ export default async function CommunityPage() {
           <p>Online accountability groups, member community features, and a future mobile app are part of the long-term plan. These features are not active on the website today.</p>
         </article>
         <article className="content-card">
-          <OfferingStatus>Coming soon</OfferingStatus>
+          <OfferingStatus>Enquire</OfferingStatus>
           <span>SHARED EXPERIENCES</span>
           <h2>Learn and move together.</h2>
           <p>Fitness days, wellness gatherings, hikes, outdoor yoga, and retreats are planned possibilities. Each will depend on confirmed dates, locations, and arrangements.</p>
