@@ -45,7 +45,7 @@ export default function MediaPage() {
         </div>
       </section>
       <section className="category-feature">
-        <OfferingStatus>Coming soon</OfferingStatus>
+        <OfferingStatus>Enquire</OfferingStatus>
         <h2>Follow BME.</h2>
         <p>Planned channels include Instagram, Facebook, TikTok, YouTube, WhatsApp Business, Telegram, LinkedIn, and X. Official account and newsletter links will be added when BME supplies the verified details, so visitors can identify the real accounts.</p>
       </section>

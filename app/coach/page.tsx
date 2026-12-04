@@ -35,6 +35,18 @@ export default async function CoachPage() {
             <div><dt>Coach schedule</dt><dd>Confirm with BME</dd></div>
             <div><dt>Session prices</dt><dd>Confirm before booking</dd></div>
           </dl>
+          <div className="member-actions coach-primary-actions">
+            <a
+              className="button button-primary"
+              href={coachingEnquiryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Start a WhatsApp conversation with the BME coaching team"
+            >
+              WhatsApp the coach team <b aria-hidden="true">↗</b>
+            </a>
+            <a className="button button-ghost" href={`mailto:${settings.email}?subject=Book%20a%20BME%20coach`}>Email BME</a>
+          </div>
         </div>
       </section>
       <section className="coach-profile-section">

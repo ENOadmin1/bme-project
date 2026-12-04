@@ -28,7 +28,7 @@ export default async function EducationPage() {
       lead="BME education explores fitness, wellness, self-awareness, and the relationship between body, mind, and energy."
     >
       <section className="category-feature">
-        <OfferingStatus>Coming soon</OfferingStatus>
+        <OfferingStatus>Enquire</OfferingStatus>
         <h2>BME School of Subtle Science</h2>
         <p>An educational platform intended to explore human wholeness, self-awareness, and the relationship between body, mind, and energy. The planned programme brings together introductory learning, focused subjects, workshops, and written resources.</p>
         <p>Course levels, learning outcomes, teaching format, dates, and enrolment details will be published when confirmed.</p>
@@ -52,7 +52,7 @@ export default async function EducationPage() {
       </div>
       <div className="content-card-grid">
         <article className="content-card">
-          <OfferingStatus>Coming soon</OfferingStatus>
+          <OfferingStatus>Enquire</OfferingStatus>
           <span>WORKSHOPS</span>
           <h2>Learn together.</h2>
           <p>Planned workshops include personal discipline, mind management, yoga, breathwork, meditation, and fitness education. The intended format is practical learning and discussion; dates and facilitators have not yet been announced.</p>

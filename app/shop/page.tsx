@@ -6,12 +6,36 @@ import { SHOP_PRODUCT_IMAGE_BUCKET, SHOP_PRODUCT_LOCAL_IMAGES, starterShopProduc
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { createSupabasePublicServerClient } from "../../lib/supabase/public-server";
 import { getPublicSiteContent } from "../../lib/site-content";
+import { getBmeWhatsAppUrl } from "../../lib/contact";
 
 export const metadata: Metadata = {
   title: "Shop | BME — Body Mind Energy",
 };
 
 export const dynamic = "force-dynamic";
+
+const shopEnquiryAreas = [
+  {
+    title: "Sports nutrition",
+    description: "Protein, creatine, vitamins, minerals, electrolytes, protein bars, and pre-workout products.",
+  },
+  {
+    title: "BME health drinks",
+    description: "Zobo, tiger nut milk, kunu, shakes, smoothies, fresh juices, ginger shots, and other drink concepts.",
+  },
+  {
+    title: "Fitness accessories",
+    description: "Shakers, reusable bottles, towels, resistance bands, yoga mats, skipping ropes, and training accessories.",
+  },
+  {
+    title: "BME wears",
+    description: "Gym shirts, jerseys, vests, hoodies, joggers, yoga wear, socks, caps, and Conscious Wear concepts.",
+  },
+  {
+    title: "Healthy foods",
+    description: "Meal packs, high-protein meals, meal-preparation options, snacks, breakfast packs, and fruit bowls.",
+  },
+];
 
 export default async function ShopPage() {
   const siteContent = await getPublicSiteContent();
@@ -110,13 +134,23 @@ export default async function ShopPage() {
         <section className="category-subsection shop-catalogue">
           <p className="eyebrow"><span /> Wider product catalogue</p>
           <h2>More BME essentials.</h2>
-          <p className="category-subsection-copy">The brief includes these planned catalogue areas, from training accessories to healthy foods and learning materials. They are not represented as currently stocked or available for purchase.</p>
+          <p className="category-subsection-copy">Ask BME whether these product areas are currently stocked. An enquiry does not guarantee availability, final pricing, or a confirmed order.</p>
           <div className="content-card-grid">
-            <article className="content-card"><OfferingStatus>Coming soon</OfferingStatus><h3>Sports nutrition</h3><p>Protein, creatine, vitamins, minerals, electrolytes, protein bars, and pre-workout products.</p></article>
-            <article className="content-card"><OfferingStatus>Coming soon</OfferingStatus><h3>BME health drinks</h3><p>Zobo, tiger nut milk, kunu, shakes, smoothies, fresh juices, ginger shots, and other drink concepts.</p></article>
-            <article className="content-card"><OfferingStatus>Coming soon</OfferingStatus><h3>Fitness accessories</h3><p>Shakers, reusable bottles, towels, resistance bands, yoga mats, skipping ropes, and training accessories.</p></article>
-            <article className="content-card"><OfferingStatus>Coming soon</OfferingStatus><h3>BME wears</h3><p>Gym shirts, jerseys, vests, hoodies, joggers, yoga wear, socks, caps, and Conscious Wear concepts.</p></article>
-            <article className="content-card"><OfferingStatus>Coming soon</OfferingStatus><h3>Healthy foods</h3><p>Meal packs, high-protein meals, meal-preparation options, snacks, breakfast packs, and fruit bowls.</p></article>
+            {shopEnquiryAreas.map((area) => (
+              <article className="content-card" key={area.title}>
+                <OfferingStatus>Enquire</OfferingStatus>
+                <h3>{area.title}</h3>
+                <p>{area.description}</p>
+                <a
+                  className="card-link"
+                  href={getBmeWhatsAppUrl(contact.whatsapp, `Hello BME, can you please confirm whether ${area.title} is currently available, along with options, final prices, and delivery?`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ask on WhatsApp ↗
+                </a>
+              </article>
+            ))}
             <article className="content-card"><OfferingStatus>Future development</OfferingStatus><h3>Lifestyle and BME water</h3><p>Journals, books, meditation accessories, wellness gifts, and BME-branded water concepts.</p></article>
           </div>
         </section>

@@ -44,7 +44,7 @@ export default function AboutPage() {
         <h2>Make wellbeing easier to practise and keep learning.</h2>
         <div className="prose-columns">
           <p>BME’s purpose is to create welcoming ways for people to move, learn, reflect, and build sustainable routines. The fitness centre is one starting point; the wider vision also includes wellness, coaching, education, products, media, and community.</p>
-          <p>The site separates current membership information from enquiry-led and future ideas. When an activity is marked “Enquire” or “Coming soon,” contact BME to confirm availability rather than treating a catalogue description as a booking or promise.</p>
+          <p>The site separates current membership information from enquiry-led and future ideas. When an activity is marked “Enquire,” contact BME to confirm availability rather than treating a catalogue description as a booking or promise. “Future Development” items are not yet open for booking.</p>
         </div>
         <p className="member-form-note">BME’s team, facilities, programmes, and partnerships will continue to grow. Contact the team for current service details and confirmed arrangements.</p>
         <div className="member-actions">

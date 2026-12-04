@@ -19,6 +19,12 @@ const cartStorageKey = "bme-shop-cart";
 
 const apparelSizes = ["XS", "S", "M", "L", "XL", "XXL"];
 
+const shopExplorationAreas = [
+  { title: "BME apparel", description: "Browse the design gallery below and ask about current stock, sizes, and colours." },
+  { title: "Training accessories", description: "Ask BME whether bottles, towels, mats, or other training essentials are available." },
+  { title: "Wellness and refreshments", description: "Contact BME to check on drinks, healthy foods, and nutrition products." },
+];
+
 function getSizeOptions(product: ShopProductView) {
   const name = `${product.name} ${product.slug}`.toLowerCase();
   if (/sock/.test(name)) return ["S/M", "L/XL"];
@@ -168,7 +174,7 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
   return (
     <div className="shop-commerce-layout">
       <div>
-        {catalogMessage ? (
+        {products.length > 0 && catalogMessage ? (
           <div className="shop-catalog-notice" role="status">
             <p>{catalogMessage}</p>
             <a className="button button-primary" href={generalWhatsAppHref} target="_blank" rel="noopener noreferrer">Chat with BME on WhatsApp <b aria-hidden="true">↗</b></a>
@@ -181,12 +187,27 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
             showImagePlaceholders
             onAddToCart={addToCart}
           />
-        ) : !catalogMessage ? (
-          <div className="shop-catalog-notice">
-            <p>There are no products available right now. Ask BME on WhatsApp or check back soon.</p>
-            <a className="button button-primary" href={generalWhatsAppHref} target="_blank" rel="noopener noreferrer">Chat with BME on WhatsApp <b aria-hidden="true">↗</b></a>
-          </div>
-        ) : null}
+        ) : (
+          <section className="shop-empty-state" aria-labelledby="shop-empty-title">
+            <div className="shop-empty-state-copy">
+              <p className="eyebrow"><span /> Shop update</p>
+              <h2 id="shop-empty-title">The online catalogue is empty right now.</h2>
+              <p>{catalogMessage ?? "There are no products listed for online orders at the moment."}</p>
+              <p>The apparel gallery below shows design references, not confirmed stock. Message BME to check products, sizes, prices, and delivery.</p>
+              <a className="button button-primary" href={generalWhatsAppHref} target="_blank" rel="noopener noreferrer">
+                Ask about shop products <b aria-hidden="true">↗</b>
+              </a>
+            </div>
+            <div className="shop-empty-areas" aria-label="Product areas to ask BME about">
+              {shopExplorationAreas.map((area) => (
+                <article className="shop-empty-area" key={area.title}>
+                  <h3>{area.title}</h3>
+                  <p>{area.description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       <aside className="shop-cart" aria-labelledby="shop-cart-title">
