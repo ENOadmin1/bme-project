@@ -7,16 +7,8 @@ export const metadata: Metadata = {
   description: "Enquire about BME workplace fitness, yoga, employee wellness, and partnerships.",
 };
 
-const services = [
-  "Corporate yoga and workplace fitness",
-  "Employee wellness programmes and fitness challenges",
-  "Wellness seminars and educational workshops",
-  "Workplace stress-management and meditation sessions",
-  "School, university, hotel, estate, NGO, and organisational partnerships",
-];
-
 export default async function CorporateWellnessPage() {
-  const { settings } = await getPublicSiteContent();
+  const { settings, catalogue } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="corporate-wellness"
@@ -32,9 +24,15 @@ export default async function CorporateWellnessPage() {
           <p>BME will discuss the audience, location, objectives, timing, and suitable delivery format before confirming a proposal. This site does not publish corporate packages, rates, or service availability.</p>
         </div>
       </section>
-      <ul className="catalogue-list">
-        {services.map((service) => <li key={service}>{service}<OfferingStatus>Enquire</OfferingStatus></li>)}
-      </ul>
+      <div className="content-card-grid">
+        {catalogue.corporateServices.map((service) => (
+          <article className="content-card" key={service.title}>
+            <OfferingStatus>{service.status}</OfferingStatus>
+            <h3>{service.title}</h3>
+            <p>{service.description}</p>
+          </article>
+        ))}
+      </div>
       <section className="category-feature">
         <OfferingStatus>Enquire</OfferingStatus>
         <h2>Partnership conversations.</h2>

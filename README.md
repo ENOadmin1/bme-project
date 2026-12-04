@@ -27,7 +27,7 @@ Run `supabase/member-profiles.sql` in the Supabase SQL Editor to enable optional
 
 ## Membership passes, payments, and attendance
 
-Run `supabase/member-memberships.sql` after `supabase/member-profiles.sql`. It adds a sequential `BME-000001`-style number and random QR token to existing and newly registered accounts, plus private membership, manual payment, and attendance tables with row-level security. Published plans are Daily — 24-hour access (NGN 1,500), 7 days — flexible access (NGN 6,000, selected within two weeks), 21 days — consecutive access (NGN 11,000), Monthly — one calendar month (NGN 17,000), 31 days — flexible access (NGN 25,000, selected within two months), and 3 months — consecutive access (NGN 40,000). Plan requests go to WhatsApp; the site does not take payment or automatically activate a subscription. An admin records confirmed payments and updates the member's plan, status, and expiry at `/admin/members`. Flexible-day schedules are coordinated manually; the current membership record tracks a plan and expiry date, not remaining visit-days. Members see their current pass, status, payments, and check-ins in `/account`. The login page includes a staff check-in shortcut that requests camera access after it is clicked and opens the protected check-in flow after scanning a pass; staff authentication is still required. Camera scanning requires browser permission and HTTPS in production; localhost works for development. Only active, unexpired memberships can be checked in. During QR check-in, staff choose a workout type and record it with the attendance event. To update an existing database’s allowed activity list, run `supabase/update-member-workout-types.sql` or rerun `supabase/member-memberships.sql`.
+Run `supabase/member-memberships.sql` after `supabase/member-profiles.sql`. It adds a sequential `BME-000001`-style number and random QR token to existing and newly registered accounts, plus private membership, manual payment, and attendance tables with row-level security. Published plans are Daily — 24-hour access (NGN 1,500), 7 days — flexible access (NGN 6,000, selected within two weeks), 21 days — consecutive access (NGN 11,000), Monthly — one calendar month (NGN 17,000), 31 days — flexible access (NGN 25,000, selected within two months), and 3 months — consecutive access (NGN 40,000). WhatsApp plan requests remain available. Paystack test checkout is available after its migration and server-only credentials are configured; live payments are disabled. Verified online payments appear in member history but an admin must review and activate the membership at `/admin/members`. Flexible-day schedules are coordinated manually; the current membership record tracks a plan and expiry date, not remaining visit-days. Members see their current pass, status, payments, and check-ins in `/account`. The login page includes a staff check-in shortcut that requests camera access after it is clicked and opens the protected check-in flow after scanning a pass; staff authentication is still required. Camera scanning requires browser permission and HTTPS in production; localhost works for development. Only active, unexpired memberships can be checked in. During QR check-in, staff choose a workout type and record it with the attendance event. To update an existing database’s allowed activity list, run `supabase/update-member-workout-types.sql` or rerun `supabase/member-memberships.sql`.
 
 ## Install BME and track workouts
 
@@ -41,11 +41,11 @@ Run `supabase/shop-management.sql` in the Supabase SQL Editor. It creates the pr
 
 Grant admin access only to trusted staff accounts. In `supabase/grant-admin-role.sql`, replace the example email with the exact Supabase Auth sign-in email, then run the script as the project owner in Supabase SQL Editor. It updates the protected `raw_app_meta_data` claim used by the website and its Row Level Security policies, and stops if the account does not exist. Do not grant the role through User Metadata; users can edit their own User Metadata. After a successful grant, the user must sign out and back in so the new claim is included in the session.
 
-Open `/admin/shop` to create products, edit descriptions and NGN prices, change display order, publish or hide items, and upload JPG, PNG, or WebP images up to 5 MB. Open `/admin/members` to review training profiles members choose to share. Product images are public for storefront display; uploads and catalogue changes are restricted to admins. No service-role key is needed in the website.
+Open `/admin/shop` to create products, edit descriptions and NGN prices, change display order, publish or hide items, and upload JPG, PNG, or WebP images up to 5 MB. Open `/admin/members` to review training profiles members choose to share. Product images are public for storefront display; uploads and catalogue changes are restricted to admins. The ordinary website uses the Supabase publishable key; the Paystack server routes require a server-only service-role key and never expose it to the browser.
 
 ## Manage website content
 
-Run `supabase/site-content.sql` in the Supabase SQL Editor to enable the website content manager and public media bucket. Open `/admin` (or `/admin/content`) to edit shared contact details, the homepage, featured programs, page headings and introductions, and membership prices. Changes are saved to Supabase and read by the public site. The current content editor uses the existing site layout; it does not rearrange page sections.
+Run `supabase/site-content.sql` in the Supabase SQL Editor to enable the website content manager and public media bucket. Open `/admin` (or `/admin/content`) to edit shared contact details, the homepage, featured programs, page headings and introductions, page catalogues, and membership prices. Catalogue entries include editable descriptions and an availability status. Changes are saved to Supabase and read by the public site. The current content editor uses the existing site layout; it does not rearrange page sections.
 
 If Supabase is temporarily unreachable, public pages use the bundled default site copy and log the connection failure on the server. Admin content updates require Supabase to be available.
 
@@ -53,30 +53,36 @@ The `/shop` cart saves in the visitor's browser and opens a WhatsApp order messa
 
 The wider BME brief includes current, planned, and potential offerings. Each page labels catalogue items as available, enquiry-only, coming soon, or future development. Do not treat all catalogue entries as live services, stocked products, or scheduled events.
 
-Membership prices are denominated in NGN. The site can display approximate conversions using exchange-rate data; converted amounts are estimates. No online payment is collected yet.
+Membership prices are denominated in NGN. The site can display approximate conversions using exchange-rate data; converted amounts are estimates.
+
+## Paystack test checkout
+
+Run `supabase/paystack-test-payments.sql` after `supabase/member-memberships.sql`. The migration allows Paystack payment records and keeps paid, pending, and failed states in the member's payment history. The Paystack integration accepts **test secret keys only** (`sk_test_...`); live keys are rejected. Set `PAYSTACK_TEST_MODE_ENABLED=true`, `PAYSTACK_SECRET_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as server-only environment variables in `.env.local` for local work or in Vercel Preview for testing. Do not enable these in Production. Never prefix secrets with `NEXT_PUBLIC_`, commit their values, or send secret keys in chat.
+
+Configure the Paystack test webhook to `https://<your-site>/api/paystack/webhook`. Membership checkout uses the current plan and NGN amount from the server-managed site content, and the callback verifies the transaction directly with Paystack before recording it as paid. Duplicate webhook deliveries are safe. A verified payment appears in the member and admin histories but does not activate the membership; an admin must review the plan and dates and activate it manually. This prevents a test checkout or flexible-day plan from granting access before BME confirms the applicable terms. Shop checkout, live payments, and automatic renewals remain disabled.
 
 ## Go-live checklist
 
-Before launch, apply the scripts from the `supabase` directory in the Supabase SQL Editor: `member-profiles.sql`, `member-memberships.sql`, `member-workouts.sql`, `member-data.sql`, `shop-management.sql`, and `site-content.sql`. Run `update-membership-plans.sql` afterward only if a `public` row already exists in `site_content`; without that row, the website uses its default plans. Run `update-fitness-programs.sql` after deploying the updated code if the `public` content row already exists, so the editable homepage and category introductions show the current programme descriptions. Run `update-member-workout-types.sql` to refresh activity options on an existing attendance table. Grant the intended staff account using `grant-admin-role.sql`, then have that user sign out and back in.
+Before launch, apply the scripts from the `supabase` directory in the Supabase SQL Editor: `member-profiles.sql`, `member-memberships.sql`, `paystack-test-payments.sql`, `member-workouts.sql`, `member-data.sql`, `shop-management.sql`, and `site-content.sql`. Run `update-membership-plans.sql` afterward only if a `public` row already exists in `site_content`; without that row, the website uses its default plans. Run `update-fitness-programs.sql` after deploying the updated code if the `public` content row already exists, so the editable homepage and category introductions show the current programme descriptions. Run `update-member-workout-types.sql` to refresh activity options on an existing attendance table. Grant the intended staff account using `grant-admin-role.sql`, then have that user sign out and back in.
 
 ### Deploy this project to Vercel
 
 1. Import the GitHub repository and deploy the branch containing the current site code. Vercel's project must be connected to the repository and branch that include the Membership and Shop routes.
-2. In Vercel project settings, add these environment variables for Production. Use the values from the same Supabase project that contains the BME tables. The publishable key is public; never use a Supabase secret or service-role key here.
+2. In Vercel project settings, add these environment variables for Production. Use the values from the same Supabase project that contains the BME tables. The publishable key is public; do not use a Supabase secret or service-role key in any `NEXT_PUBLIC_` variable.
 
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
-   NEXT_PUBLIC_SITE_URL=https://bme-project-nu.vercel.app
+   NEXT_PUBLIC_SITE_URL=https://bme-project-bay.vercel.app
    ```
 
-3. In Supabase Authentication URL settings, set the Site URL to `https://bme-project-nu.vercel.app` and add these allowed redirect URLs:
-   - `https://bme-project-nu.vercel.app/auth/callback`
-   - `https://bme-project-nu.vercel.app/auth/callback?next=%2Freset-password`
+3. In Supabase Authentication URL settings, set the Site URL to `https://bme-project-bay.vercel.app` and add these allowed redirect URLs:
+   - `https://bme-project-bay.vercel.app/auth/callback`
+   - `https://bme-project-bay.vercel.app/auth/callback?next=%2Freset-password`
 4. Save the environment variables and redeploy the Vercel Production deployment; Next.js reads these public variables at build time. Then check `/login`, `/membership`, and `/shop` on the deployed domain, followed by sign-up, email confirmation, sign-in, and password reset.
 
 For Vercel Preview deployments, set a Preview-specific `NEXT_PUBLIC_SITE_URL` and allow that preview callback origin in Supabase before testing email sign-in or password reset there. The ignored local `.env.local` file only configures this computer; it does not configure Vercel.
 
 Set the deployed `/auth/callback` and password-recovery callback URLs in Supabase Auth settings, configure email delivery, then test membership status, QR check-in, and mobile workout permissions on the deployed site. QR scans and phone sensors require the HTTPS origin to work from members' phones.
 
-Membership requests currently go to WhatsApp; staff confirm payment and update membership status manually. Online payment processing, automatic renewals, and in-app music streaming are not part of this release.
+Membership requests can still go to WhatsApp. Paystack test checkout is separate from live payments; shop checkout, automatic renewals, and in-app music streaming are not part of this release.

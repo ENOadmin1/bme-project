@@ -3,6 +3,7 @@ import Link from "next/link";
 import PricingTable from "../components/pricing-table";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
 import { getPublicSiteContent } from "../../lib/site-content";
+import { isPaystackTestConfigured } from "../../lib/paystack";
 
 export const metadata: Metadata = {
   title: "Membership | BME — Body Mind Energy",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 
 export default async function MembershipPage() {
   const content = await getPublicSiteContent();
+  const paystackTestReady = isPaystackTestConfigured();
   return (
     <CategoryPage
       pageKey="membership"
@@ -21,8 +23,12 @@ export default async function MembershipPage() {
         items={content.membershipPlans}
         whatsappNumber={content.settings.whatsapp}
         actionLabel="Subscribe via WhatsApp"
+        enableOnlineCheckout
+        onlineCheckoutReady={paystackTestReady}
       />
-      <p className="pricing-note">NGN is the base currency. Other currencies are indicative estimates using current exchange rates. The button sends a plan request to BME on WhatsApp; BME confirms availability and payment. No online payment is collected yet.</p>
+      <p className="pricing-note">
+        NGN is the base currency. Paystack checkout is test-mode only and stays unavailable until BME configures the test credentials. A verified payment is reviewed by BME before membership activation; no live charges or automatic renewals are enabled.
+      </p>
       <section className="category-subsection">
         <p className="eyebrow"><span /> Straightforward gym access</p>
         <h2>Choose your time. Confirm your start date.</h2>
@@ -41,7 +47,7 @@ export default async function MembershipPage() {
       <section className="category-feature">
         <h2>What membership includes.</h2>
         <p>Your selected plan gives you the stated period or number of gym access days. Once BME confirms your payment and activates your record, your member account can show your pass and membership status; workout tracking is also available in the account.</p>
-        <p>A plan request does not book a specific class, coaching appointment, or visit date. Confirm class availability and flexible-day dates directly with BME. Online card checkout and automatic renewals are not active; BME confirms bank-transfer instructions after confirming your request.</p>
+        <p>A plan request does not book a specific class, coaching appointment, or visit date. Confirm class availability and flexible-day dates directly with BME. Automatic renewals are not active; BME reviews and activates the membership after payment is verified.</p>
       </section>
       <div className="category-cta">
         <p>Start by creating an account, or contact BME to confirm membership details and payment arrangements.</p>

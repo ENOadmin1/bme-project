@@ -59,7 +59,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
       .order("updated_at", { ascending: false }),
     supabase
       .from("member_payments")
-      .select("id, member_id, plan_name, amount_ngn, payment_method, received_at, note")
+      .select("id, member_id, plan_name, amount_ngn, payment_method, payment_status, received_at, note")
       .order("received_at", { ascending: false })
       .limit(200),
     supabase
@@ -94,18 +94,43 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
     }
     attendanceRows = fallbackAttendance.data ?? [];
   }
+  const missingPaymentStatusColumn = (
+    paymentsError?.code === "42703" || paymentsError?.code === "PGRST204"
+  ) && /\bpayment_status\b/i.test(paymentsError.message);
+  let paymentRows: Array<{
+    id: string;
+    member_id: string;
+    plan_name: string;
+    amount_ngn: number;
+    payment_method: string;
+    payment_status?: string | null;
+    received_at: string;
+    note: string | null;
+  }> = payments ?? [];
+  if (missingPaymentStatusColumn) {
+    const fallbackPayments = await supabase
+      .from("member_payments")
+      .select("id, member_id, plan_name, amount_ngn, payment_method, received_at, note")
+      .order("received_at", { ascending: false })
+      .limit(200);
+    if (fallbackPayments.error) {
+      throw new Error(`Unable to load BME payment history: ${fallbackPayments.error.message}`);
+    }
+    paymentRows = fallbackPayments.data ?? [];
+  }
   const queryError = [membershipsError, profilesError, paymentsError, attendanceError].find(
     (error) => error
       && error.code !== "42P01"
       && error.code !== "PGRST205"
+      && !(error === paymentsError && missingPaymentStatusColumn)
       && !(error === attendanceError && missingAttendanceWorkoutColumn),
   );
   if (queryError) {
     throw new Error(`Unable to load BME membership information: ${queryError.message}`);
   }
   const profilesByMember = new Map((profiles ?? []).map((profile) => [profile.member_id, profile]));
-  const latestPaymentByMember = new Map<string, NonNullable<typeof payments>[number]>();
-  for (const payment of payments ?? []) {
+  const latestPaymentByMember = new Map<string, NonNullable<typeof paymentRows>[number]>();
+  for (const payment of paymentRows) {
     if (!latestPaymentByMember.has(payment.member_id)) latestPaymentByMember.set(payment.member_id, payment);
   }
   const latestAttendanceByMember = new Map<string, { checkedInAt: string; workoutType: string | null }>();
@@ -133,7 +158,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
       <section className="admin-content">
         <p className="eyebrow"><span /> BME membership management</p>
         <h1>Memberships and attendance.</h1>
-        <p className="admin-intro">Signed in as {user.email ?? "BME administrator"}. Issue member numbers, set membership status and expiry, record cash or bank-transfer payments, and review attendance. Payment entries are manual records only; they do not process money or automatically activate a membership.</p>
+        <p className="admin-intro">Signed in as {user.email ?? "BME administrator"}. Issue member numbers, set membership status and expiry, record cash or bank-transfer payments, and review attendance. Paystack payments are verified online, but still require your review before membership activation.</p>
 
         {missingMemberships && (
           <p className="account-notice account-notice-error" role="alert">
@@ -179,7 +204,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
               <article><strong>Plan</strong><p>{display(membership.plan_name)}</p></article>
               <article><strong>Status</strong><p><span className={`membership-status membership-status-${displayStatus}`}>{displayStatus}</span></p></article>
               <article><strong>Expires</strong><p>{formatDate(membership.expires_at)}</p></article>
-              <article><strong>Latest payment</strong><p>{latestPayment ? `NGN ${Number(latestPayment.amount_ngn).toLocaleString("en-NG")} · ${latestPayment.payment_method}` : "No payment recorded"}</p></article>
+              <article><strong>Latest payment</strong><p>{latestPayment ? `NGN ${Number(latestPayment.amount_ngn).toLocaleString("en-NG")} · ${latestPayment.payment_method}${"payment_status" in latestPayment && latestPayment.payment_status !== "paid" ? ` · ${latestPayment.payment_status}` : ""}` : "No payment recorded"}</p></article>
               <article><strong>Last check-in</strong><p>{lastAttendance ? `${formatDate(lastAttendance.checkedInAt.slice(0, 10))}${lastAttendance.workoutType ? ` · ${lastAttendance.workoutType}` : ""}` : "No visits recorded"}</p></article>
             </div>
             <p className="member-admin-actions">

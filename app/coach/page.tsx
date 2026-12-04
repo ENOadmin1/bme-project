@@ -7,38 +7,8 @@ export const metadata: Metadata = {
   title: "Talk to a Coach | BME — Body Mind Energy",
 };
 
-const coachProfiles = [
-  {
-    id: "boxing",
-    number: "01",
-    label: "BOXING",
-    title: "Boxing coach",
-    description: "Ask about boxing fundamentals, fitness boxing, and conditioning sessions suited to your experience.",
-    focus: "Technique, footwork, fitness, and safe progressions.",
-    message: "Hello BME, I’m interested in boxing coaching. Please confirm whether a coach is available, the session format, schedule, and price.",
-  },
-  {
-    id: "strength",
-    number: "02",
-    label: "STRENGTH",
-    title: "Strength training coach",
-    description: "Get guidance for building a consistent strength and conditioning routine, from beginner foundations to progressive training.",
-    focus: "Strength training, conditioning, and movement basics.",
-    message: "Hello BME, I’m interested in strength-training coaching. Please confirm whether a coach is available, the session format, schedule, and price.",
-  },
-  {
-    id: "yoga",
-    number: "03",
-    label: "YOGA",
-    title: "Yoga and mobility coach",
-    description: "Ask about yoga and mindful movement sessions that support mobility, balance, and a steady movement practice.",
-    focus: "Yoga, mobility, balance, and breath-led movement.",
-    message: "Hello BME, I’m interested in yoga and mobility coaching. Please confirm whether a coach is available, the session format, schedule, and price.",
-  },
-] as const;
-
 export default async function CoachPage() {
-  const { settings } = await getPublicSiteContent();
+  const { settings, catalogue } = await getPublicSiteContent();
   const coachingEnquiryUrl = getBmeWhatsAppUrl(
     settings.whatsapp,
     "Hello BME, I’d like to ask about coaching. My goal is [briefly describe your goal], and my preferred days/times are [add availability]. Please confirm the available coaching options and prices.",
@@ -74,14 +44,14 @@ export default async function CoachPage() {
           <p>These are role-based profile previews, not confirmed staff profiles. BME will confirm the assigned coach, qualifications, availability, and price when you enquire.</p>
         </div>
         <div className="coach-profile-grid">
-          {coachProfiles.map((profile) => (
+          {catalogue.coachingRoles.map((profile) => (
             <article className="coach-profile-card" key={profile.id}>
               <div className={`coach-profile-visual coach-profile-visual--${profile.id}`} aria-hidden="true">
                 <span>{profile.number}</span>
                 <strong>{profile.label}</strong>
               </div>
               <div className="coach-profile-card-body">
-                <OfferingStatus>Enquire</OfferingStatus>
+                <OfferingStatus>{profile.status}</OfferingStatus>
                 <h3>{profile.title}</h3>
                 <p>{profile.description}</p>
                 <p className="coach-profile-focus"><strong>Focus</strong>{profile.focus}</p>

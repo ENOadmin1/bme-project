@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import { getPublicSiteContent } from "../../lib/site-content";
 
 export const metadata: Metadata = {
   title: "Online Programmes | BME — Body Mind Energy",
   description: "Planned BME online fitness, yoga, wellness, and digital learning programmes.",
 };
 
-const digitalProgrammes = [
-  "7-Day Fitness Starter",
-  "21-Day Body Reset",
-  "30-Day Fitness Challenge",
-  "60-Day Body Transformation",
-  "90-Day Strength Programme",
-  "Home and beginner workout programmes",
-  "Recorded yoga, flexibility, and meditation sessions",
-  "Workout plans, fitness trackers, guides, and workbooks",
-];
-
-export default function OnlineProgrammesPage() {
+export default async function OnlineProgrammesPage() {
+  const { catalogue } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="online-programmes"
@@ -40,9 +31,20 @@ export default function OnlineProgrammesPage() {
           <p>Programme names describe concepts in development, not guaranteed results or currently available products. A participant’s results depend on many personal factors and no transformation outcome is promised.</p>
         </div>
       </section>
-      <ul className="catalogue-list">
-        {digitalProgrammes.map((item) => <li key={item}>{item}<OfferingStatus>Coming soon</OfferingStatus></li>)}
-      </ul>
+      <section className="category-subsection">
+        <p className="eyebrow"><span /> Planned digital catalogue</p>
+        <h2>Choose a path when it is ready.</h2>
+        <p className="category-subsection-copy">The programme names below describe concepts in development. Before registration opens, BME will publish the curriculum, time commitment, equipment, access period, support, and any approved price.</p>
+        <div className="content-card-grid">
+          {catalogue.onlineProgrammes.map((programme) => (
+            <article className="content-card" key={programme.title}>
+              <OfferingStatus>{programme.status}</OfferingStatus>
+              <h3>{programme.title}</h3>
+              <p>{programme.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
       <div className="content-card-grid">
         <article className="content-card">
           <OfferingStatus>Future development</OfferingStatus>

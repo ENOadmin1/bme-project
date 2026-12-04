@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BmeLogo from "../../components/bme-logo";
-import { DEFAULT_SITE_CONTENT, isSiteContent, type SiteContent } from "../../../lib/site-content";
+import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from "../../../lib/site-content";
 import { requireShopAdmin } from "../../../lib/supabase/admin";
 import SiteContentManager from "../../components/site-content-manager";
 
@@ -32,10 +32,11 @@ export default async function SiteContentPage({ searchParams = {} }: SiteContent
   }
   let content: SiteContent = DEFAULT_SITE_CONTENT;
   if (data?.content !== undefined) {
-    if (!isSiteContent(data.content)) {
+    const normalizedContent = normalizeSiteContent(data.content);
+    if (!normalizedContent) {
       throw new Error("Saved website content is invalid. The public site is using its original defaults.");
     }
-    content = data.content;
+    content = normalizedContent;
   }
 
   return (
@@ -52,7 +53,7 @@ export default async function SiteContentPage({ searchParams = {} }: SiteContent
       <section className="admin-content">
         <p className="eyebrow"><span /> BME website management</p>
         <h1>Manage your website.</h1>
-        <p className="admin-intro">Signed in as {user.email ?? "BME administrator"}. Update site details, homepage content, page introductions, and membership prices.</p>
+        <p className="admin-intro">Signed in as {user.email ?? "BME administrator"}. Update site details, homepage content, page introductions, page catalogues, and membership prices.</p>
         {setupRequired && (
           <p className="account-notice account-notice-error" role="alert">
             The website content database is not set up yet. Run <code>supabase/site-content.sql</code> in the Supabase SQL Editor.

@@ -104,7 +104,7 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
       .maybeSingle(),
     supabase
       .from("member_payments")
-      .select("id, plan_name, amount_ngn, payment_method, received_at, note")
+      .select("id, plan_name, amount_ngn, payment_method, payment_status, received_at, note")
       .eq("member_id", user.id)
       .order("received_at", { ascending: false })
       .limit(10),
@@ -140,6 +140,30 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
     }
     attendanceRows = fallbackAttendance.data ?? [];
   }
+  const missingPaymentStatusColumn = (
+    paymentsError?.code === "42703" || paymentsError?.code === "PGRST204"
+  ) && /\bpayment_status\b/i.test(paymentsError.message);
+  let paymentRows: Array<{
+    id: string;
+    plan_name: string;
+    amount_ngn: number;
+    payment_method: string;
+    payment_status?: string | null;
+    received_at: string;
+    note: string | null;
+  }> = payments ?? [];
+  if (missingPaymentStatusColumn) {
+    const fallbackPayments = await supabase
+      .from("member_payments")
+      .select("id, plan_name, amount_ngn, payment_method, received_at, note")
+      .eq("member_id", user.id)
+      .order("received_at", { ascending: false })
+      .limit(10);
+    if (fallbackPayments.error) {
+      throw new Error(`Unable to load your BME payment history: ${fallbackPayments.error.message}`);
+    }
+    paymentRows = fallbackPayments.data ?? [];
+  }
   const missingMembershipTables = [membershipError, paymentsError, attendanceError].some(
     (queryError) => queryError?.code === "42P01" || queryError?.code === "PGRST205",
   );
@@ -155,6 +179,7 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
     && error.code !== "42P01"
     && error.code !== "PGRST205"
     && !(error === attendanceError && missingAttendanceWorkoutColumn)
+    && !(error === paymentsError && missingPaymentStatusColumn)
     && !(error === profileError && missingProfilePhoneColumn),
   );
   if (queryError?.[1]) {
@@ -270,12 +295,14 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
         <section className="account-panel account-list-panel" id="history">
           <p className="eyebrow"><span /> Payment history</p>
           <h2>Membership payments</h2>
-          {payments?.length === 0 && <p className="member-form-note">Payments recorded by BME staff will appear here. This website does not process payments.</p>}
-          {payments?.map((payment) => (
+          {paymentRows.length === 0 && <p className="member-form-note">Verified online payments and payments recorded by BME staff will appear here.</p>}
+          {paymentRows.map((payment) => (
             <article className="member-list-item" key={payment.id}>
               <div>
                 <strong>{payment.plan_name} · NGN {Number(payment.amount_ngn).toLocaleString("en-NG")}</strong>
                 <span>{formatClassDate(String(payment.received_at).slice(0, 10))} · {payment.payment_method}</span>
+                {"payment_status" in payment && payment.payment_status === "pending" && <span>Awaiting Paystack confirmation</span>}
+                {"payment_status" in payment && payment.payment_status === "failed" && <span>Payment was not completed</span>}
                 {payment.note && <p>{payment.note}</p>}
               </div>
             </article>
