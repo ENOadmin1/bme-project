@@ -30,6 +30,8 @@ type PricingTableProps = {
   onAddToCart?: (productId: string, size?: string) => void;
   whatsappNumber?: string;
   actionLabel?: string;
+  enableOnlineCheckout?: boolean;
+  onlineCheckoutReady?: boolean;
 };
 
 export default function PricingTable({
@@ -39,11 +41,42 @@ export default function PricingTable({
   onAddToCart,
   whatsappNumber,
   actionLabel,
+  enableOnlineCheckout = false,
+  onlineCheckoutReady = false,
 }: PricingTableProps) {
   const [rates, setRates] = useState<ExchangeRates | null>(null);
   const [currency, setCurrency] = useState("NGN");
   const [rateError, setRateError] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const [checkoutPlan, setCheckoutPlan] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
+  const [checkoutNeedsSignIn, setCheckoutNeedsSignIn] = useState(false);
+
+  async function startOnlineCheckout(planName: string) {
+    if (!onlineCheckoutReady) return;
+    setCheckoutPlan(planName);
+    setCheckoutError("");
+    setCheckoutNeedsSignIn(false);
+    try {
+      const response = await fetch("/api/paystack/initialize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planName }),
+      });
+      const result = await response.json() as { authorizationUrl?: string; error?: string };
+      if (!response.ok || typeof result.authorizationUrl !== "string") {
+        setCheckoutNeedsSignIn(response.status === 401);
+        setCheckoutError(result.error ?? "Could not start online checkout.");
+        return;
+      }
+      window.location.assign(result.authorizationUrl);
+    } catch (error) {
+      console.error("Could not start Paystack checkout", error);
+      setCheckoutError("Online checkout is temporarily unavailable. Please try again or contact BME.");
+    } finally {
+      setCheckoutPlan("");
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -163,10 +196,32 @@ export default function PricingTable({
                   </a>
                 </div>
               )}
+              {enableOnlineCheckout && (
+                <div className="pricing-card-actions pricing-online-actions">
+                  <button
+                    className="pricing-paystack-button"
+                    type="button"
+                    disabled={!onlineCheckoutReady || Boolean(checkoutPlan)}
+                    onClick={() => void startOnlineCheckout(item.name)}
+                  >
+                    {checkoutPlan === item.name
+                      ? "Opening secure checkout…"
+                      : onlineCheckoutReady
+                        ? "Pay online · test mode"
+                        : "Online checkout setup pending"}
+                    <b aria-hidden="true">↗</b>
+                  </button>
+                </div>
+              )}
             </article>
           );
         })}
       </div>
+      {checkoutError && (
+        <p className="currency-status" role="alert">
+          {checkoutError} {checkoutNeedsSignIn && <a href="/login">Sign in</a>}
+        </p>
+      )}
       {rateError && <p className="currency-status" role="status">Exchange rates are unavailable right now; prices are shown in NGN.</p>}
     </>
   );

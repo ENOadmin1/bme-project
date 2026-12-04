@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import { getPublicSiteContent } from "../../lib/site-content";
 
 export const metadata: Metadata = {
   title: "Education | BME — Body Mind Energy",
   description: "BME education catalogue, including the planned School of Subtle Science and BME 101.",
 };
-
-const subjects = [
-  "BME 101: introduction to Body, Mind, and Energy",
-  "The science of human wholeness",
-  "Understanding the body, mind, and energy",
-  "Self-awareness, consciousness, and the science of discipline",
-  "Breath and its relationship with the body",
-  "Prana, kundalini, bandhas, and mudras as educational concepts",
-  "Meditation, awareness, and conscious living",
-];
 
 const publications = [
   "Body Mind Energy: Understanding the Subtle Realities of Human Existence",
@@ -27,7 +18,8 @@ const publications = [
   "Fitness, yoga, breathing, and wellness guides",
 ];
 
-export default function EducationPage() {
+export default async function EducationPage() {
+  const { catalogue } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="education"
@@ -49,9 +41,15 @@ export default function EducationPage() {
           <p>Some topics, including prana, kundalini, bandhas, and mudras, are included as subjects for study. Their presence in the catalogue is not a claim that they are medical treatments or scientifically established explanations.</p>
         </div>
       </section>
-      <ul className="catalogue-list">
-        {subjects.map((subject) => <li key={subject}>{subject}<OfferingStatus>Coming soon</OfferingStatus></li>)}
-      </ul>
+      <div className="content-card-grid">
+        {catalogue.educationSubjects.map((subject) => (
+          <article className="content-card" key={subject.title}>
+            <OfferingStatus>{subject.status}</OfferingStatus>
+            <h3>{subject.title}</h3>
+            <p>{subject.description}</p>
+          </article>
+        ))}
+      </div>
       <div className="content-card-grid">
         <article className="content-card">
           <OfferingStatus>Coming soon</OfferingStatus>

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import { getPublicSiteContent } from "../../lib/site-content";
 
 export const metadata: Metadata = {
   title: "Wellness | BME — Body Mind Energy",
   description: "Explore BME yoga, mindfulness, breathwork, and conscious-living education.",
 };
 
-export default function WellnessPage() {
+export default async function WellnessPage() {
+  const { catalogue } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="wellness"
@@ -16,27 +18,14 @@ export default function WellnessPage() {
       lead="Support the mind and energy through mindful movement, self-awareness, recovery education, and habits for everyday life."
     >
       <div className="content-card-grid">
-        <article className="content-card">
-          <OfferingStatus>Available now</OfferingStatus>
-          <span>01 — MOVEMENT</span>
-          <h2>Yoga and mobility</h2>
-          <p>Group yoga sessions are part of the daily BME class schedule. Movement can be adapted to different starting points; ask BME about beginner-friendly or private options.</p>
-          <p>Session format, class capacity, and booking details should be confirmed directly before attending.</p>
-        </article>
-        <article className="content-card">
-          <OfferingStatus>Enquire</OfferingStatus>
-          <span>02 — AWARENESS</span>
-          <h2>Breath and meditation</h2>
-          <p>Breathwork, guided relaxation, mindfulness, and meditation are areas in BME’s wider wellness catalogue. Contact the team to check whether sessions are currently being offered.</p>
-          <p>These activities are presented as general wellbeing education, not as clinical treatment.</p>
-        </article>
-        <article className="content-card">
-          <OfferingStatus>Enquire</OfferingStatus>
-          <span>03 — CONSCIOUS LIVING</span>
-          <h2>Habits and direction</h2>
-          <p>Ask about conversations or consultations focused on self-awareness, personal discipline, lifestyle habits, and general wellness planning.</p>
-          <p>Consultation formats, availability, and pricing are confirmed individually with BME.</p>
-        </article>
+        {catalogue.wellnessActivities.map((item, index) => (
+          <article className="content-card" key={item.title}>
+            <OfferingStatus>{item.status}</OfferingStatus>
+            <span>{String(index + 1).padStart(2, "0")} — BME WELLNESS</span>
+            <h2>{item.title}</h2>
+            <p>{item.description}</p>
+          </article>
+        ))}
       </div>
       <section className="category-subsection">
         <p className="eyebrow"><span /> The BME wellness approach</p>

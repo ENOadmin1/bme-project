@@ -126,6 +126,22 @@ function ValueEditor({ value, label, path, onChange }: ValueEditorProps) {
   }
 
   const inputId = `site-content-${path.map(String).join("-")}`;
+  if (path[path.length - 1] === "status") {
+    const statuses = ["Available Now", "Coming Soon", "Enquire", "Future Development"];
+    return (
+      <label className="site-content-field" htmlFor={inputId}>
+        {label}
+        <select
+          id={inputId}
+          value={typeof value === "string" ? value : ""}
+          onChange={(event) => onChange(path, event.target.value)}
+        >
+          <option value="">Select a status</option>
+          {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+        </select>
+      </label>
+    );
+  }
   if (typeof value === "number") {
     return (
       <label className="site-content-field" htmlFor={inputId}>
@@ -236,8 +252,14 @@ export default function SiteContentManager({
       </details>
 
       <details className="site-content-group">
+        <summary>Page catalogues</summary>
+        <p>Edit the descriptions and availability labels used for fitness, coaching, education, online programmes, community events, and corporate wellness. Keep unconfirmed details marked Enquire, Coming Soon, or Future Development.</p>
+        <ValueEditor value={content.catalogue} label="Page catalogues" path={["catalogue"]} onChange={update} />
+      </details>
+
+      <details className="site-content-group">
         <summary>Membership prices</summary>
-        <p>Prices are stored in NGN. No online payment is taken by the website.</p>
+        <p>Prices are stored in NGN. Paystack is restricted to test mode; verified payments still require BME review before membership activation.</p>
         <ValueEditor value={content.membershipPlans} label="Membership plans" path={["membershipPlans"]} onChange={update} />
       </details>
 

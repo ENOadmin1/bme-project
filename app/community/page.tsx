@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import { getPublicSiteContent } from "../../lib/site-content";
 
 export const metadata: Metadata = {
   title: "Community & Events | BME — Body Mind Energy",
   description: "BME community activities, fitness challenges, events, and planned retreats.",
 };
 
-const activities = [
-  "Fitness accountability groups and group challenges",
-  "Running, yoga, and conscious-living communities",
-  "Community fitness walks, hikes, and outdoor yoga",
-  "BME Fitness Day and BME Wellness Day",
-  "Wellness seminars, meditation gatherings, and retreats",
-];
-
-export default function CommunityPage() {
+export default async function CommunityPage() {
+  const { catalogue } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="community"
@@ -37,9 +31,20 @@ export default function CommunityPage() {
           <p>When an activity is confirmed, BME will need to share the practical details—who it is for, where it will happen, how to register, and any costs or requirements—before people can sign up.</p>
         </div>
       </section>
-      <ul className="catalogue-list">
-        {activities.map((activity) => <li key={activity}>{activity}<OfferingStatus>Coming soon</OfferingStatus></li>)}
-      </ul>
+      <section className="category-subsection">
+        <p className="eyebrow"><span /> Community ideas in development</p>
+        <h2>Find a way to take part.</h2>
+        <p className="category-subsection-copy">BME will share confirmed dates, locations, registration, organisers, and any costs before an event opens. These descriptions are a preview of the kinds of activities being explored, not a published schedule.</p>
+        <div className="content-card-grid">
+          {catalogue.communityEvents.map((event) => (
+            <article className="content-card" key={event.title}>
+              <OfferingStatus>{event.status}</OfferingStatus>
+              <h3>{event.title}</h3>
+              <p>{event.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
       <div className="content-card-grid">
         <article className="content-card">
           <OfferingStatus>Future development</OfferingStatus>

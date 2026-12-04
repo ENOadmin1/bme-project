@@ -8,17 +8,8 @@ export const metadata: Metadata = {
   description: "Explore BME group aerobics, strength training, yoga and mobility, coaching enquiries, and simple gym membership plans in Lagos.",
 };
 
-const otherFitness = [
-  "One-to-one personal training, fitness assessments, goal setting, and progress reviews",
-  "HIIT, cardio, dance fitness, circuit training, and functional training",
-  "Boxing, boot camps, strength training, and weightlifting",
-  "Mobility, flexibility, core conditioning, and endurance training",
-  "Group yoga, private yoga, jogging, walking groups, and outdoor fitness",
-  "Chess and community games as social activities",
-];
-
 export default async function FitnessPage() {
-  const { home, membershipPlans } = await getPublicSiteContent();
+  const { home, membershipPlans, catalogue } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="fitness"
@@ -66,9 +57,15 @@ export default async function FitnessPage() {
         <p className="eyebrow"><span /> Additional fitness services</p>
         <h2>More ways to train.</h2>
         <p className="category-subsection-copy">These services are part of BME’s wider catalogue. Contact BME to confirm what is currently offered, session availability, and pricing.</p>
-        <ul className="catalogue-list">
-          {otherFitness.map((item) => <li key={item}>{item}<OfferingStatus>Enquire</OfferingStatus></li>)}
-        </ul>
+        <div className="content-card-grid">
+          {catalogue.fitnessActivities.map((item) => (
+            <article className="content-card" key={item.title}>
+              <OfferingStatus>{item.status}</OfferingStatus>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
       </section>
       <section className="category-feature">
         <h2>Fitness is part of the whole picture.</h2>
