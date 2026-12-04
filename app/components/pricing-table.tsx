@@ -113,6 +113,12 @@ export default function PricingTable({
               `Hello BME, I’d like to subscribe to the ${item.name} plan (${formatCurrency(item.amount, "NGN")}). ${item.description ? `${item.description} ` : ""}Please confirm availability, payment instructions, and how my membership will be activated.`,
             )
             : null;
+          const transferHref = whatsappNumber && actionLabel
+            ? getBmeWhatsAppUrl(
+              whatsappNumber,
+              `Hello BME, I’m interested in the ${item.name} membership plan (${formatCurrency(item.amount, "NGN")}). Please confirm availability and send the official bank-transfer account details. I will wait for your confirmation before making a payment.`,
+            )
+            : null;
           return (
             <article className="pricing-card" key={productId ?? item.name}>
               {item.imageUrl
@@ -147,10 +153,15 @@ export default function PricingTable({
                   Add to cart <b aria-hidden="true">+</b>
                 </button>
               )}
-              {subscribeHref && actionLabel && (
-                <a className="pricing-subscribe-button" href={subscribeHref} target="_blank" rel="noopener noreferrer">
-                  {actionLabel} <b aria-hidden="true">↗</b>
-                </a>
+              {subscribeHref && transferHref && actionLabel && (
+                <div className="pricing-card-actions">
+                  <a className="pricing-subscribe-button" href={subscribeHref} target="_blank" rel="noopener noreferrer">
+                    {actionLabel} <b aria-hidden="true">↗</b>
+                  </a>
+                  <a className="pricing-transfer-button" href={transferHref} target="_blank" rel="noopener noreferrer">
+                    Request bank details <b aria-hidden="true">↗</b>
+                  </a>
+                </div>
               )}
             </article>
           );

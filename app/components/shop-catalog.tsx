@@ -159,7 +159,9 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
   const whatsappHref = getBmeWhatsAppUrl(whatsappNumber, orderMessage);
   const transferHref = getBmeWhatsAppUrl(
     whatsappNumber,
-    `${orderMessage}\n\nI would like to pay by bank transfer. Please confirm this order and send the official transfer details before I make any payment.`,
+    itemCount > 0
+      ? `${orderMessage}\n\nI would like to pay by bank transfer. Please confirm the final total and send the official transfer details before I make any payment.`
+      : "Hello BME, I’d like to shop at BME and pay by bank transfer. Please share current product availability and the official account details. Please confirm the order total and delivery fee before I make any transfer.",
   );
   const generalWhatsAppHref = getBmeWhatsAppUrl(whatsappNumber, "Hello BME, I’d like to ask about products in the shop.");
 
@@ -233,22 +235,14 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
           Chat on WhatsApp to order <b aria-hidden="true">↗</b>
         </a>
         <a
-          className={`button button-ghost shop-transfer-button${itemCount === 0 ? " is-disabled" : ""}`}
-          href={itemCount > 0 ? transferHref : undefined}
+          className="button button-ghost shop-transfer-button"
+          href={transferHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-disabled={itemCount === 0}
-          onClick={(event) => {
-            if (itemCount === 0) event.preventDefault();
-          }}
         >
           Request bank transfer details <b aria-hidden="true">↗</b>
         </a>
-        <div className="shop-payment-notice" role="note">
-          <strong>Payment information</strong>
-          <p>Bank transfer is available after BME confirms your order and sends official payment details. Card payment is coming soon. Please don’t transfer until BME confirms the total and account details. This site does not collect payment.</p>
-        </div>
-        <p className="shop-cart-disclaimer">Subtotal is in NGN and excludes delivery. BME confirms stock, size options, delivery fee, and payment instructions in WhatsApp.</p>
+        <p className="shop-cart-disclaimer">Subtotal excludes delivery. BME confirms availability, delivery fee, and official bank details in WhatsApp. No payment is collected on this page.</p>
         {cartNotice && <p className="shop-cart-notice" role="status">{cartNotice}</p>}
       </aside>
     </div>
