@@ -225,6 +225,7 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
           <section className="account-panel member-pass printable-member-pass" id="membership">
             <div className="member-pass-copy">
               <div className="member-pass-brand"><BmeLogo /></div>
+              <span className="member-pass-chip" aria-hidden="true" />
               <p className="eyebrow"><span /> Your BME membership pass</p>
               <h2>{membership.member_number}</h2>
               <p>{membership.member_name || displayName}</p>
@@ -242,6 +243,8 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
         {!membership && (
           <section className="account-panel member-pass member-pass-pending" id="membership">
             <div className="member-pass-copy">
+              <div className="member-pass-brand"><BmeLogo /></div>
+              <span className="member-pass-chip" aria-hidden="true" />
               <p className="eyebrow"><span /> Membership status</p>
               <h2>Membership pass</h2>
               <p className="member-pass-status"><strong>Status</strong><span className="membership-status membership-status-pending">{missingMembershipTables ? "Not set up" : "Pending assignment"}</span></p>
@@ -258,6 +261,7 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
           <MemberProfileEditor
             memberName={displayName}
             profile={memberProfile}
+            startEditing={searchParams.profile === "invalid"}
           />
 
           <WorkoutTracker />
@@ -320,9 +324,9 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
           <p className="eyebrow"><span /> Member resources</p>
           <h2>Build your BME routine</h2>
           <div className="resource-grid">
-            <article><strong>Body</strong><p>Choose aerobics, strength training, or yoga as a starting point for regular movement.</p><Link href="/#programs">Explore programs ↗</Link></article>
-            <article><strong>Mind</strong><p>Use BME Talks to learn about fitness, wellness, and the BME approach.</p><Link href="/#education">Explore BME Talks ↗</Link></article>
-            <article><strong>Energy</strong><p>Track small, repeatable habits that fit your daily life and support your wellbeing.</p><Link href="/#coach">Speak with a coach ↗</Link></article>
+            <article><strong>Body</strong><p>Build a routine with strength, cardio, mobility, or boxing. Start at a manageable pace and allow time for rest.</p><Link href="/fitness">Explore fitness ↗</Link></article>
+            <article><strong>Mind</strong><p>Make room for reflection, learning, and mindful movement. BME activities are educational and do not replace professional care.</p><Link href="/wellness">Explore wellness ↗</Link></article>
+            <article><strong>Energy</strong><p>Support your day with steady habits around movement, sleep, hydration, and recovery—without chasing quick fixes.</p><Link href="/coach">Ask about coaching ↗</Link></article>
           </div>
         </section>
       </section>

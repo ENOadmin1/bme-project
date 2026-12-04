@@ -39,7 +39,7 @@ create index if not exists member_payments_member_received_idx
 create table if not exists public.member_attendance (
   id uuid primary key default gen_random_uuid(),
   member_id uuid not null references public.member_memberships(member_id) on delete cascade,
-  workout_type text check (workout_type is null or workout_type in ('Aerobics', 'Strength training', 'Yoga', 'Running', 'Walking', 'Cycling', 'Other')),
+  workout_type text check (workout_type is null or workout_type in ('Aerobics', 'Strength training', 'Yoga', 'Boxing', 'HIIT', 'Dance fitness', 'Circuit training', 'Boot camp', 'Mobility and flexibility', 'Outdoor fitness', 'Running', 'Walking', 'Cycling', 'Other')),
   checked_in_at timestamptz not null default now(),
   recorded_by uuid not null references auth.users(id)
 );
@@ -47,20 +47,12 @@ create table if not exists public.member_attendance (
 alter table public.member_attendance
   add column if not exists workout_type text;
 
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_constraint
-    where conname = 'member_attendance_workout_type_check'
-      and conrelid = 'public.member_attendance'::regclass
-  ) then
-    alter table public.member_attendance
-      add constraint member_attendance_workout_type_check
-      check (workout_type is null or workout_type in ('Aerobics', 'Strength training', 'Yoga', 'Running', 'Walking', 'Cycling', 'Other'));
-  end if;
-end;
-$$;
+alter table public.member_attendance
+  drop constraint if exists member_attendance_workout_type_check;
+
+alter table public.member_attendance
+  add constraint member_attendance_workout_type_check
+  check (workout_type is null or workout_type in ('Aerobics', 'Strength training', 'Yoga', 'Boxing', 'HIIT', 'Dance fitness', 'Circuit training', 'Boot camp', 'Mobility and flexibility', 'Outdoor fitness', 'Running', 'Walking', 'Cycling', 'Other'));
 
 create index if not exists member_attendance_member_checked_in_idx
   on public.member_attendance (member_id, checked_in_at desc);

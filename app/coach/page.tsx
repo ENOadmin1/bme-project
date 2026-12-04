@@ -20,6 +20,23 @@ export default async function CoachPage() {
       title="Book a coach."
       lead="Personal coaching can help you create a more focused approach to training, movement, and healthy routines. Tell BME what you want to work on, and ask which services are currently available."
     >
+      <section className="coach-preview-panel">
+        <figure className="coach-preview-figure">
+          <img src="/images/bme-coach-preview.svg" alt="Illustrative BME fitness coach concept, not a photograph of a real staff member" />
+          <figcaption>Illustrative coach-profile preview · not a real staff photo</figcaption>
+        </figure>
+        <div className="coach-preview-copy">
+          <OfferingStatus>Enquire</OfferingStatus>
+          <p className="eyebrow"><span /> Coach availability</p>
+          <h2>Support shaped around your goals.</h2>
+          <p>Ask BME about one-to-one fitness training, assessments and goal setting, strength and conditioning, beginner guidance, or a suitable group activity. We’ll confirm the coach, location, timetable, session format, and price before you book.</p>
+          <dl className="coach-availability">
+            <div><dt>Current booking route</dt><dd>WhatsApp enquiry</dd></div>
+            <div><dt>Coach schedule</dt><dd>Confirm with BME</dd></div>
+            <div><dt>Session prices</dt><dd>Confirm before booking</dd></div>
+          </dl>
+        </div>
+      </section>
       <div className="content-card-grid">
         <article className="content-card">
           <OfferingStatus>Enquire</OfferingStatus>
@@ -40,6 +57,22 @@ export default async function CoachPage() {
           <p>Ask about group fitness, beginner support, accountability, and specialised training options such as weight management, muscle building, or conditioning programmes.</p>
         </article>
       </div>
+      <section className="category-subsection">
+        <p className="eyebrow"><span /> Training and movement interests</p>
+        <h2>Tell us what you’d like to explore.</h2>
+        <p className="category-subsection-copy">The BME brief includes individual training, strength and conditioning, fitness assessments, yoga and movement, and group activities. Boxing and chess are included here as interests to ask about; neither is a confirmed timetable or booking.</p>
+        <ul className="catalogue-list">
+          {[
+            "Personal training, fitness assessment, goal setting, and progress reviews",
+            "Strength and conditioning, weightlifting, endurance, and mobility",
+            "Boxing, aerobics, HIIT, dance fitness, circuit training, and boot camps",
+            "Yoga, breathwork, meditation, jogging, walking, and outdoor fitness",
+            "Chess and community games",
+          ].map((activity) => (
+            <li key={activity}>{activity}<OfferingStatus>Enquire</OfferingStatus></li>
+          ))}
+        </ul>
+      </section>
       <section className="category-subsection">
         <p className="eyebrow"><span /> How to enquire</p>
         <h2>Start with your goals.</h2>

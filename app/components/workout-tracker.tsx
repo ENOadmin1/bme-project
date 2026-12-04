@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { saveWorkoutSession } from "../actions/members";
+import { MEMBER_WORKOUT_TYPES } from "../../lib/member-activity";
 
 type RoutePoint = {
   latitude: number;
@@ -57,7 +58,7 @@ function formatDuration(seconds: number) {
 }
 
 export default function WorkoutTracker() {
-  const [activity, setActivity] = useState("Strength training");
+  const [activity, setActivity] = useState<string>("Strength training");
   const [isActive, setIsActive] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [durationSeconds, setDurationSeconds] = useState(0);
@@ -264,13 +265,7 @@ export default function WorkoutTracker() {
 
       <label className="workout-activity-label" htmlFor="workoutActivity">Activity</label>
       <select id="workoutActivity" value={activity} onChange={(event) => setActivity(event.target.value)} disabled={isActive}>
-        <option>Aerobics</option>
-        <option>Strength training</option>
-        <option>Yoga</option>
-        <option>Running</option>
-        <option>Walking</option>
-        <option>Cycling</option>
-        <option>Other</option>
+        {MEMBER_WORKOUT_TYPES.map((workout) => <option key={workout}>{workout}</option>)}
       </select>
 
       <div className="workout-metrics" aria-live="polite">

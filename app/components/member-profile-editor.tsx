@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { updateMemberProfile } from "../actions/members";
+import { centimetersToHeightFeetInches, formatHeightFeetInches } from "../../lib/member-height";
 
 type MemberProfile = {
   full_name: string;
@@ -19,22 +20,34 @@ type MemberProfile = {
 type MemberProfileEditorProps = {
   memberName: string;
   profile: MemberProfile;
+  startEditing?: boolean;
 };
 
-function calculateBmi(weight: number | string | null, heightInches: number | string | null) {
+function calculateBmi(
+  weight: number | string | null,
+  heightFeet: number | string | null,
+  heightInches: number | string | null,
+) {
   const parsedWeight = Number(weight);
-  const parsedHeight = Number(heightInches);
+  const parsedFeet = Number(heightFeet);
+  const parsedInches = Number(heightInches);
+  const totalInches = parsedFeet * 12 + parsedInches;
   if (
     !Number.isFinite(parsedWeight)
     || parsedWeight < 20
     || parsedWeight > 400
-    || !Number.isFinite(parsedHeight)
-    || parsedHeight < 31.5
-    || parsedHeight > 98.4
+    || !Number.isInteger(parsedFeet)
+    || parsedFeet < 2
+    || parsedFeet > 8
+    || !Number.isFinite(parsedInches)
+    || parsedInches < 0
+    || parsedInches > 11.9
+    || totalInches < 31.5
+    || totalInches > 98.4
   ) {
     return null;
   }
-  const heightMeters = parsedHeight * 0.0254;
+  const heightMeters = totalInches * 0.0254;
   return parsedWeight / (heightMeters * heightMeters);
 }
 
@@ -42,20 +55,47 @@ function formatValue(value: string | number | null | undefined, suffix = "") {
   return value === null || value === undefined || value === "" ? "Not provided" : `${value}${suffix}`;
 }
 
-function getBmiSummary(weight: number | null, heightCm: number | null) {
-  if (weight === null || heightCm === null) return "Not calculated";
-  const bmi = calculateBmi(weight, heightCm / 2.54);
-  return bmi === null ? "Not calculated" : bmi.toFixed(1);
+function calculateBmiFromCentimeters(weight: number | null, heightCm: number | null) {
+  if (
+    weight === null
+    || heightCm === null
+    || !Number.isFinite(weight)
+    || weight < 20
+    || weight > 400
+    || !Number.isFinite(heightCm)
+    || heightCm < 80
+    || heightCm > 250
+  ) {
+    return null;
+  }
+  const heightMeters = heightCm / 100;
+  return weight / (heightMeters * heightMeters);
 }
 
-export default function MemberProfileEditor({ memberName, profile }: MemberProfileEditorProps) {
+function getBmiCategory(bmi: number | null, age: number | null) {
+  if (bmi === null) return "Add height and weight";
+  if (age === null || age < 20) return "Adult categories do not apply";
+  if (bmi < 18.5) return "Below adult reference range";
+  if (bmi < 25) return "Within adult reference range";
+  if (bmi < 30) return "Above adult reference range";
+  return "Higher adult reference range";
+}
+
+export default function MemberProfileEditor({ memberName, profile, startEditing = false }: MemberProfileEditorProps) {
+  const initialHeight = profile?.height_cm === null || profile?.height_cm === undefined
+    ? { feet: "", inches: "" }
+    : centimetersToHeightFeetInches(profile.height_cm);
+  const [isEditing, setIsEditing] = useState(!profile || startEditing);
+  const [age, setAge] = useState(profile?.age?.toString() ?? "");
   const [weightKg, setWeightKg] = useState(profile?.weight_kg?.toString() ?? "");
-  const [heightInches, setHeightInches] = useState(
-    profile?.height_cm === null || profile?.height_cm === undefined
-      ? ""
-      : (profile.height_cm / 2.54).toFixed(1),
-  );
-  const bmi = calculateBmi(weightKg, heightInches);
+  const [heightFeet, setHeightFeet] = useState(String(initialHeight.feet || ""));
+  const [heightInches, setHeightInches] = useState(String(initialHeight.inches || ""));
+  const formRef = useRef<HTMLFormElement>(null);
+  const bmi = calculateBmi(weightKg, heightFeet, heightInches);
+  const savedBmi = profile?.weight_kg !== null && profile?.weight_kg !== undefined
+    && profile.height_cm !== null && profile.height_cm !== undefined
+    ? calculateBmiFromCentimeters(profile.weight_kg, profile.height_cm)
+    : null;
 
   return (
     <section className="account-panel account-profile-panel" id="profile">
@@ -69,7 +109,12 @@ export default function MemberProfileEditor({ memberName, profile }: MemberProfi
             <p className="eyebrow"><span /> Saved details</p>
             <h3 id="profile-summary-title">Your profile overview</h3>
           </div>
-          <span className="profile-summary-private">Private to you and authorized BME administrators</span>
+          <div className="profile-summary-heading-actions">
+            <span className="profile-summary-private">Private to you and authorized BME administrators</span>
+            {profile && !isEditing && (
+              <button className="text-button profile-edit-button" type="button" onClick={() => setIsEditing(true)}>Edit details</button>
+            )}
+          </div>
         </div>
         <dl className="profile-summary-grid">
           <div><dt>Full name</dt><dd>{profile?.full_name || memberName}</dd></div>
@@ -77,17 +122,35 @@ export default function MemberProfileEditor({ memberName, profile }: MemberProfi
           <div><dt>Age</dt><dd>{formatValue(profile?.age, profile?.age ? " years" : "")}</dd></div>
           <div><dt>Sex</dt><dd>{formatValue(profile?.sex)}</dd></div>
           <div><dt>Weight</dt><dd>{formatValue(profile?.weight_kg, profile?.weight_kg ? " kg" : "")}</dd></div>
-          <div><dt>Height</dt><dd>{formatValue(profile?.height_cm === null || profile?.height_cm === undefined ? null : (profile.height_cm / 2.54).toFixed(1), profile?.height_cm ? " in" : "")}</dd></div>
-          <div><dt>Saved BMI</dt><dd>{getBmiSummary(profile?.weight_kg ?? null, profile?.height_cm ?? null)}</dd></div>
+          <div><dt>Height</dt><dd>{formatHeightFeetInches(profile?.height_cm ?? null)}</dd></div>
           <div><dt>Main goal</dt><dd>{formatValue(profile?.goal)}</dd></div>
           <div><dt>Experience</dt><dd>{formatValue(profile?.experience)}</dd></div>
           <div><dt>Training days/week</dt><dd>{formatValue(profile?.training_days)}</dd></div>
           <div className="profile-summary-wide"><dt>Notes for your coach</dt><dd>{formatValue(profile?.limitations)}</dd></div>
         </dl>
-        <p className="profile-summary-disclaimer">BMI is a general estimate based on height and weight. It does not account for body composition and is not medical advice.</p>
+        <div className="bmi-summary">
+          <div><span>Estimated BMI</span><strong>{savedBmi === null ? "—" : savedBmi.toFixed(1)}</strong></div>
+          <p>{getBmiCategory(savedBmi, profile?.age ?? null)}</p>
+        </div>
+        <p className="profile-summary-disclaimer">BMI is a screening estimate, not a diagnosis. It does not account for muscle, body composition, or individual health. Adult reference categories are not suitable for people under 20.</p>
+        <section className="bmi-guide" aria-labelledby="bmi-guide-title">
+          <h4 id="bmi-guide-title">Understanding the adult BMI guide</h4>
+          <p>For adults aged 20 and over, these ranges are common screening references—not a personal health assessment.</p>
+          <table>
+            <thead><tr><th scope="col">BMI</th><th scope="col">Adult reference category</th></tr></thead>
+            <tbody>
+              <tr><td>Below 18.5</td><td>Below reference range</td></tr>
+              <tr><td>18.5–24.9</td><td>Reference range</td></tr>
+              <tr><td>25.0–29.9</td><td>Above reference range</td></tr>
+              <tr><td>30.0 and above</td><td>Higher reference range</td></tr>
+            </tbody>
+          </table>
+          <p>For anyone under 20, BMI needs age- and sex-specific interpretation. Talk with a qualified health professional if you need personal guidance.</p>
+        </section>
       </section>
 
-      <form action={updateMemberProfile} className="member-form profile-form">
+      {isEditing ? (
+      <form ref={formRef} action={updateMemberProfile} className="member-form profile-form">
         <fieldset className="profile-group">
           <legend>Personal details</legend>
           <div className="profile-field-grid">
@@ -101,7 +164,7 @@ export default function MemberProfileEditor({ memberName, profile }: MemberProfi
             </div>
             <div className="profile-field">
               <label htmlFor="age">Age</label>
-              <input id="age" name="age" type="number" min={13} max={120} step={1} defaultValue={profile?.age ?? ""} />
+              <input id="age" name="age" type="number" min={13} max={120} step={1} value={age} onChange={(event) => setAge(event.target.value)} />
             </div>
             <div className="profile-field">
               <label htmlFor="sex">Sex</label>
@@ -122,15 +185,21 @@ export default function MemberProfileEditor({ memberName, profile }: MemberProfi
               <label htmlFor="weightKg">Weight (kg)</label>
               <input id="weightKg" name="weightKg" type="number" min={20} max={400} step="0.1" value={weightKg} onChange={(event) => setWeightKg(event.target.value)} />
             </div>
-            <div className="profile-field">
-              <label htmlFor="heightInches">Height (inches)</label>
-              <input id="heightInches" name="heightInches" type="number" min={31.5} max={98.4} step="0.1" value={heightInches} onChange={(event) => setHeightInches(event.target.value)} />
+            <div className="profile-field-grid profile-height-fields">
+              <div className="profile-field">
+                <label htmlFor="heightFeet">Height (feet)</label>
+                <input id="heightFeet" name="heightFeet" type="number" min={2} max={8} step={1} value={heightFeet} onChange={(event) => setHeightFeet(event.target.value)} />
+              </div>
+              <div className="profile-field">
+                <label htmlFor="heightInches">Additional inches</label>
+                <input id="heightInches" name="heightInches" type="number" min={0} max={11.9} step="0.1" value={heightInches} onChange={(event) => setHeightInches(event.target.value)} />
+              </div>
             </div>
           </div>
           <div className="bmi-preview" aria-live="polite">
             <span>BMI preview</span>
             <strong>{bmi === null ? "Enter valid weight and height" : bmi.toFixed(1)}</strong>
-            <small>Updates as you edit your measurements. BMI is an estimate, not a medical assessment.</small>
+            <small>{getBmiCategory(bmi, age ? Number(age) : null)}. This is a general estimate, not a diagnosis.</small>
           </div>
         </fieldset>
 
@@ -174,8 +243,14 @@ export default function MemberProfileEditor({ memberName, profile }: MemberProfi
           </div>
           <p className="member-form-note">Share only what is relevant to exercise planning. This is not a medical record or medical advice.</p>
         </fieldset>
-        <button className="button button-primary" type="submit">Save profile</button>
+        <div className="profile-form-actions">
+          <button className="button button-primary" type="submit">Save profile</button>
+          {profile && <button className="button button-ghost" type="button" onClick={() => { formRef.current?.reset(); setAge(profile.age?.toString() ?? ""); setWeightKg(profile.weight_kg?.toString() ?? ""); setHeightFeet(String(initialHeight.feet || "")); setHeightInches(String(initialHeight.inches || "")); setIsEditing(false); }}>Cancel</button>}
+        </div>
       </form>
+      ) : (
+        <p className="member-form-note profile-saved-note">Your details are saved. Use <strong>Edit details</strong> above whenever you want to update them.</p>
+      )}
     </section>
   );
 }

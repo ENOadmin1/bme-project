@@ -10,10 +10,11 @@ export const metadata: Metadata = {
 
 const otherFitness = [
   "One-to-one personal training, fitness assessments, goal setting, and progress reviews",
-  "HIIT, aerobics, cardio, dance fitness, and circuit training",
-  "Boxing, functional training, boot camps, strength work, and weightlifting",
+  "HIIT, cardio, dance fitness, circuit training, and functional training",
+  "Boxing, boot camps, strength training, and weightlifting",
   "Mobility, flexibility, core conditioning, and endurance training",
-  "Outdoor fitness, jogging, walking groups, and nature movement",
+  "Group yoga, private yoga, jogging, walking groups, and outdoor fitness",
+  "Chess and community games as social activities",
 ];
 
 export default async function FitnessPage() {

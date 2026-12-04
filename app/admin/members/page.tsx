@@ -3,6 +3,7 @@ import Link from "next/link";
 import BmeLogo from "../../components/bme-logo";
 import { recordMemberPayment, updateMemberMembership } from "../../actions/memberships";
 import { DEFAULT_MEMBERSHIP_PLANS } from "../../../lib/pricing";
+import { formatHeightFeetInches } from "../../../lib/member-height";
 import { requireShopAdmin } from "../../../lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -241,7 +242,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
               <article><strong>Age</strong><p>{display(profile.age)}</p></article>
               <article><strong>Sex</strong><p>{display(profile.sex)}</p></article>
               <article><strong>Weight</strong><p>{display(profile.weight_kg, " kg")}</p></article>
-              <article><strong>Height</strong><p>{profile.height_cm === null ? "Not provided" : `${(profile.height_cm / 2.54).toFixed(1)} in`}</p></article>
+              <article><strong>Height</strong><p>{formatHeightFeetInches(profile.height_cm)}</p></article>
               <article><strong>Goal</strong><p>{display(profile.goal)}</p></article>
               <article><strong>Experience</strong><p>{display(profile.experience)}</p></article>
               <article><strong>Training days/week</strong><p>{display(profile.training_days)}</p></article>

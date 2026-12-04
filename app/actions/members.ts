@@ -1,11 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { MEMBER_WORKOUT_TYPES } from "../../lib/member-activity";
+import { heightFeetInchesToCentimeters } from "../../lib/member-height";
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 const classNames = ["Aerobics", "Strength training", "Yoga", "BME Talks"];
-const workoutActivities = ["Aerobics", "Strength training", "Yoga", "Running", "Walking", "Cycling", "Other"];
 
 function getLagosDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -147,7 +148,7 @@ export async function saveWorkoutSession(formData: FormData) {
   }
 
   if (
-    !workoutActivities.includes(activity)
+    !MEMBER_WORKOUT_TYPES.some((workout) => workout === activity)
     || !Number.isInteger(durationSeconds)
     || durationSeconds < 10
     || durationSeconds > 86400
@@ -207,6 +208,7 @@ export async function updateMemberProfile(formData: FormData) {
   const ageValue = String(formData.get("age") ?? "").trim();
   const sex = String(formData.get("sex") ?? "");
   const weightValue = String(formData.get("weightKg") ?? "").trim();
+  const heightFeetValue = String(formData.get("heightFeet") ?? "").trim();
   const heightInchesValue = String(formData.get("heightInches") ?? "").trim();
   const goal = String(formData.get("goal") ?? "");
   const experience = String(formData.get("experience") ?? "");
@@ -215,10 +217,12 @@ export async function updateMemberProfile(formData: FormData) {
 
   const age = ageValue ? Number(ageValue) : null;
   const weightKg = weightValue ? Number(weightValue) : null;
+  const heightFeet = heightFeetValue ? Number(heightFeetValue) : null;
   const heightInches = heightInchesValue ? Number(heightInchesValue) : null;
-  const heightCm = heightInches === null
+  const hasHeightInput = heightFeetValue !== "" || heightInchesValue !== "";
+  const heightCm = heightFeet === null || heightInches === null
     ? null
-    : Math.round(heightInches * 2.54 * 10) / 10;
+    : heightFeetInchesToCentimeters(heightFeet, heightInches);
   const trainingDays = trainingDaysValue ? Number(trainingDaysValue) : null;
   const validSexes = ["", "Female", "Male", "Intersex", "Prefer not to say"];
   const validGoals = [
@@ -240,7 +244,7 @@ export async function updateMemberProfile(formData: FormData) {
     || (age !== null && (!Number.isInteger(age) || age < 13 || age > 120))
     || !validSexes.includes(sex)
     || (weightKg !== null && (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 400))
-    || (heightInches !== null && (!Number.isFinite(heightInches) || heightInches < 31.5 || heightInches > 98.4))
+    || (hasHeightInput && heightCm === null)
     || !validGoals.includes(goal)
     || !validExperience.includes(experience)
     || (trainingDays !== null && (!Number.isInteger(trainingDays) || trainingDays < 1 || trainingDays > 7))
