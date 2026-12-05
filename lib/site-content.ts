@@ -78,6 +78,7 @@ export type SiteContent = {
       title: string;
       accent: string;
       lead: string;
+      supportingCopy: string[];
       imageUrl: string;
       primaryLabel: string;
       primaryHref: string;
@@ -166,10 +167,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   home: {
     hero: {
-      eyebrow: "Body · Mind · Energy",
-      title: "Move with",
-      accent: "purpose.",
-      lead: "Fitness and wellbeing for real life. Move more, feel stronger, ease your mind, and build healthy habits that stay with you.",
+      eyebrow: "BME Fitness",
+      title: "Stronger body.",
+      accent: "Stronger mind.\nBetter you.",
+      lead: "Your fitness journey starts here.",
+      supportingCopy: [
+        "Transform your body, build confidence, and discover how far you can truly push yourself at BME Fitness.",
+        "It doesn’t matter whether your goal is to lose weight, build muscle, improve your strength, increase endurance, or live a healthier, more active lifestyle—we’re here to help you make it happen.",
+        "From energising group workouts and strength training to personalised one-on-one coaching, we create an environment where every fitness level is welcome. We can move at your pace together.",
+        "This isn’t only about exercising. It’s about becoming a stronger, healthier, more confident version of yourself.",
+      ],
       imageUrl: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85",
       primaryLabel: "Explore BME",
       primaryHref: "/fitness",
@@ -529,6 +536,20 @@ export function isSiteContent(value: unknown): value is SiteContent {
 export function normalizeSiteContent(value: unknown): SiteContent | null {
   if (!isRecord(value)) return null;
   if ("catalogue" in value && !isRecord(value.catalogue)) return null;
+  const savedHome = isRecord(value.home) ? value.home : {};
+  const savedHero = isRecord(savedHome.hero) ? savedHome.hero : {};
+  const isLegacyDefaultHero = savedHero.title === "Move with" && savedHero.accent === "purpose.";
+  const hero = {
+    ...DEFAULT_SITE_CONTENT.home.hero,
+    ...savedHero,
+    ...(isLegacyDefaultHero ? {
+      eyebrow: DEFAULT_SITE_CONTENT.home.hero.eyebrow,
+      title: DEFAULT_SITE_CONTENT.home.hero.title,
+      accent: DEFAULT_SITE_CONTENT.home.hero.accent,
+      lead: DEFAULT_SITE_CONTENT.home.hero.lead,
+      supportingCopy: DEFAULT_SITE_CONTENT.home.hero.supportingCopy,
+    } : {}),
+  };
   const catalogue = isRecord(value.catalogue) ? value.catalogue : {};
   const mergedCatalogue = {
     ...DEFAULT_SITE_CONTENT.catalogue,
@@ -542,6 +563,10 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
   ];
   const normalized = {
     ...value,
+    home: {
+      ...savedHome,
+      hero,
+    },
     catalogue: Object.fromEntries(
       Object.entries(mergedCatalogue).map(([key, items]) => [
         key,

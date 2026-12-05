@@ -15,6 +15,9 @@ export default async function Home() {
           <p className="eyebrow"><span /> {home.hero.eyebrow}</p>
           <h1>{home.hero.title}<br /><em>{home.hero.accent}</em></h1>
           <p className="hero-text">{home.hero.lead}</p>
+          <div className="hero-supporting-copy">
+            {home.hero.supportingCopy.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
           <div className="hero-actions">
             <Link className="button button-primary" href={home.hero.primaryHref}>{home.hero.primaryLabel} <b>↗</b></Link>
             <Link className="button button-ghost" href={home.hero.secondaryHref}>{home.hero.secondaryLabel}</Link>
