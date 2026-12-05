@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import BmeLogo from "../../../components/bme-logo";
 import PrintButton from "../../../components/print-button";
 import { getRequestOrigin, isLocalSiteOrigin } from "../../../../lib/request-origin";
+import { getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function MemberPassPage({ searchParams = {} }: MemberPassPa
   const { data: membership, error } = memberIdPattern.test(memberId)
     ? await supabase
       .from("member_memberships")
-      .select("member_id, member_number, member_name, qr_token, plan_name, status, expires_at")
+      .select("member_id, member_number, member_name, qr_token, plan_name, status, starts_at, expires_at")
       .eq("member_id", memberId)
       .maybeSingle()
     : { data: null, error: null };
@@ -51,6 +52,12 @@ export default async function MemberPassPage({ searchParams = {} }: MemberPassPa
       `${siteOrigin}/admin/members/check-in?token=${membership.qr_token}`,
       { errorCorrectionLevel: "H", margin: 1, width: 400 },
     )
+    : null;
+  const membershipStatus = membership
+    ? getMembershipStatus(membership.status, membership.starts_at, membership.expires_at)
+    : "inactive";
+  const remainingValidityDays = membership
+    ? getRemainingValidityDays(membership.expires_at)
     : null;
 
   return (
@@ -81,9 +88,11 @@ export default async function MemberPassPage({ searchParams = {} }: MemberPassPa
             <p><strong>Plan:</strong> {membership.plan_name || "Not assigned"}</p>
             <p>
               <strong>Status:</strong>{" "}
-              <span className={`membership-status membership-status-${membership.status}`}>{membership.status}</span>
+              <span className={`membership-status membership-status-${membershipStatus}`}>{membershipStatus}</span>
             </p>
+            <p><strong>Starts:</strong> {membership.starts_at ? formatDate(membership.starts_at) : "Not recorded"}</p>
             {membership.expires_at && <p><strong>Valid until:</strong> {formatDate(membership.expires_at)}</p>}
+            {remainingValidityDays !== null && <p><strong>Validity remaining:</strong> {remainingValidityDays} {remainingValidityDays === 1 ? "day" : "days"} (including today)</p>}
             <p className="member-form-note member-pass-print-note">Present this QR code to BME staff for membership check-in.</p>
           </div>
           <img className="member-pass-qr" src={qrCode} alt={`Check-in QR code for membership ${membership.member_number}`} />

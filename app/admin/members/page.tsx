@@ -4,6 +4,7 @@ import BmeLogo from "../../components/bme-logo";
 import { recordMemberPayment, updateMemberMembership } from "../../actions/memberships";
 import { DEFAULT_MEMBERSHIP_PLANS } from "../../../lib/pricing";
 import { formatHeightFeetInches } from "../../../lib/member-height";
+import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -30,17 +31,6 @@ function formatDate(value: string | null) {
   }).format(new Date(`${value}T12:00:00+01:00`));
 }
 
-function getLagosDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
 export default async function AdminMembersPage({ searchParams = {} }: AdminMembersPageProps) {
   const { supabase, user } = await requireShopAdmin();
   const [
@@ -51,7 +41,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
   ] = await Promise.all([
     supabase
       .from("member_memberships")
-      .select("member_id, member_number, qr_token, member_name, email, plan_name, status, expires_at, updated_at")
+      .select("member_id, member_number, qr_token, member_name, email, plan_name, status, starts_at, expires_at, updated_at")
       .order("updated_at", { ascending: false }),
     supabase
       .from("member_profiles")
@@ -158,7 +148,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
       <section className="admin-content">
         <p className="eyebrow"><span /> BME membership management</p>
         <h1>Memberships and attendance.</h1>
-        <p className="admin-intro">Signed in as {user.email ?? "BME administrator"}. Issue member numbers, set membership status and expiry, record cash or bank-transfer payments, and review attendance. Paystack payments are verified online, but still require your review before membership activation.</p>
+        <p className="admin-intro">Signed in as {user.email ?? "BME administrator"}. Issue member numbers, set membership status and dates, record cash or bank-transfer payments, and review attendance. Paystack payments are verified online, but still require your review before membership activation.</p>
 
         {missingMemberships && (
           <p className="account-notice account-notice-error" role="alert">
@@ -175,7 +165,7 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
             Member contact and training details need <code>supabase/member-profiles.sql</code>.
           </p>
         )}
-        {searchParams.error === "membership" && <p className="account-notice account-notice-error" role="alert">Membership details could not be updated. Check the plan and expiry date, then try again.</p>}
+        {searchParams.error === "membership" && <p className="account-notice account-notice-error" role="alert">Membership details could not be updated. Check the plan and start/expiry dates, then try again. Ensure <code>supabase/member-memberships.sql</code> has been run to add the start-date field.</p>}
         {searchParams.error === "payment" && <p className="account-notice account-notice-error" role="alert">Payment record could not be saved. Check the amount and payment method, then try again.</p>}
         {searchParams.saved === "membership" && <p className="account-notice" role="status">Membership details updated.</p>}
         {searchParams.saved === "payment" && <p className="account-notice" role="status">Manual payment recorded. Membership status was not changed.</p>}
@@ -191,8 +181,8 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
         {memberships?.map((membership) => {
           const profile = profilesByMember.get(membership.member_id);
           const latestPayment = latestPaymentByMember.get(membership.member_id);
-          const isExpired = Boolean(membership.expires_at && membership.expires_at < today);
-          const displayStatus = isExpired ? "expired" : membership.status;
+          const displayStatus = getMembershipStatus(membership.status, membership.starts_at, membership.expires_at, today);
+          const remainingValidityDays = getRemainingValidityDays(membership.expires_at, today);
           const lastAttendance = latestAttendanceByMember.get(membership.member_id);
           return (
           <article className="account-panel account-list-panel member-admin-card" key={membership.member_id}>
@@ -203,7 +193,9 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
               <article><strong>Phone</strong><p>{display(profile?.phone)}</p></article>
               <article><strong>Plan</strong><p>{display(membership.plan_name)}</p></article>
               <article><strong>Status</strong><p><span className={`membership-status membership-status-${displayStatus}`}>{displayStatus}</span></p></article>
+              <article><strong>Starts</strong><p>{membership.starts_at ? formatDate(membership.starts_at) : "Not recorded"}</p></article>
               <article><strong>Expires</strong><p>{formatDate(membership.expires_at)}</p></article>
+              <article><strong>Validity remaining</strong><p>{remainingValidityDays === null ? "Not available" : `${remainingValidityDays} ${remainingValidityDays === 1 ? "day" : "days"} (including today)`}</p></article>
               <article><strong>Latest payment</strong><p>{latestPayment ? `NGN ${Number(latestPayment.amount_ngn).toLocaleString("en-NG")} · ${latestPayment.payment_method}${"payment_status" in latestPayment && latestPayment.payment_status !== "paid" ? ` · ${latestPayment.payment_status}` : ""}` : "No payment recorded"}</p></article>
               <article><strong>Last check-in</strong><p>{lastAttendance ? `${formatDate(lastAttendance.checkedInAt.slice(0, 10))}${lastAttendance.workoutType ? ` · ${lastAttendance.workoutType}` : ""}` : "No visits recorded"}</p></article>
             </div>
@@ -224,6 +216,8 @@ export default async function AdminMembersPage({ searchParams = {} }: AdminMembe
                   <option value="paused">Paused</option>
                   <option value="inactive">Inactive</option>
                 </select>
+                <label htmlFor={`start-${membership.member_id}`}>Start date (optional)</label>
+                <input id={`start-${membership.member_id}`} name="startsAt" type="date" defaultValue={membership.starts_at ?? ""} />
                 <label htmlFor={`expiry-${membership.member_id}`}>Expiry date (optional)</label>
                 <input id={`expiry-${membership.member_id}`} name="expiresAt" type="date" defaultValue={membership.expires_at ?? ""} />
                 <button className="button button-primary" type="submit">Save membership</button>

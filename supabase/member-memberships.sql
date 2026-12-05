@@ -13,6 +13,7 @@ create table if not exists public.member_memberships (
   plan_name text not null default '',
   status text not null default 'inactive'
     check (status in ('active', 'paused', 'inactive')),
+  starts_at date,
   expires_at date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -20,7 +21,8 @@ create table if not exists public.member_memberships (
 
 alter table public.member_memberships
   add column if not exists member_name text not null default 'BME member',
-  add column if not exists email text;
+  add column if not exists email text,
+  add column if not exists starts_at date;
 
 create table if not exists public.member_payments (
   id uuid primary key default gen_random_uuid(),
@@ -114,7 +116,7 @@ create policy "BME admins can record member attendance"
   );
 
 grant select on public.member_memberships to authenticated;
-grant update (plan_name, status, expires_at, updated_at) on public.member_memberships to authenticated;
+grant update (plan_name, status, starts_at, expires_at, updated_at) on public.member_memberships to authenticated;
 grant select, insert on public.member_payments to authenticated;
 grant select, insert on public.member_attendance to authenticated;
 
