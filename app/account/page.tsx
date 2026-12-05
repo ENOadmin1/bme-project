@@ -10,6 +10,7 @@ import WorkoutTracker from "../components/workout-tracker";
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { getMiddlewareAuthUser } from "../../lib/supabase/auth-context";
 import { getRequestOrigin, isLocalSiteOrigin } from "../../lib/request-origin";
+import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../lib/membership-dates";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -23,17 +24,6 @@ type AccountPageProps = {
     error?: string;
   };
 };
-
-function getLagosDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
 
 function formatClassDate(value: string) {
   return new Intl.DateTimeFormat("en-NG", {
@@ -99,7 +89,7 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
       .limit(20),
     supabase
       .from("member_memberships")
-      .select("member_number, member_name, qr_token, plan_name, status, expires_at")
+      .select("member_number, member_name, qr_token, plan_name, status, starts_at, expires_at")
       .eq("member_id", user.id)
       .maybeSingle(),
     supabase
@@ -194,8 +184,12 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
       { errorCorrectionLevel: "H", margin: 1, width: 240 },
     )
     : null;
-  const membershipExpired = Boolean(membership?.expires_at && membership.expires_at < getLagosDate());
-  const membershipStatus = membershipExpired ? "expired" : membership?.status ?? "inactive";
+  const membershipStatus = membership
+    ? getMembershipStatus(membership.status, membership.starts_at, membership.expires_at)
+    : "inactive";
+  const remainingValidityDays = membership
+    ? getRemainingValidityDays(membership.expires_at)
+    : null;
 
   return (
     <main className="account-page">
@@ -256,7 +250,9 @@ export default async function AccountPage({ searchParams = {} }: AccountPageProp
               <p>{membership.member_name || displayName}</p>
               <p><strong>Plan:</strong> {membership.plan_name || "Not assigned"}</p>
               <p className="member-pass-status"><strong>Status</strong><span className={`membership-status membership-status-${membershipStatus}`}>{membershipStatus}</span></p>
+              <p><strong>Starts:</strong> {membership.starts_at ? formatClassDate(membership.starts_at) : "Not recorded"}</p>
               {membership.expires_at && <p><strong>Valid until:</strong> {formatClassDate(membership.expires_at)}</p>}
+              {remainingValidityDays !== null && <p><strong>Validity remaining:</strong> {remainingValidityDays} {remainingValidityDays === 1 ? "day" : "days"} (including today)</p>}
               <p className="member-form-note">Show this QR code to BME staff. Only signed-in staff can view your membership details or record attendance.</p>
               {membershipSiteIsLocal
                 ? <p className="member-pass-print-warning">Printing is enabled after BME is deployed on its public HTTPS address. The current QR only works on this computer.</p>

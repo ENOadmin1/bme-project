@@ -186,8 +186,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     programs: {
       eyebrow: "BME gym programmes",
       title: "Train for strength, stamina and mobility.",
-      scheduleLabel: "Daily sessions",
-      scheduleTime: "7:00–9:00 AM",
+      scheduleLabel: "Gym hours and group sessions",
+      scheduleTime: "Morning gym 7:00 AM–12:00 PM; morning group 9:00–11:00 AM; evening gym 5:00–9:00 PM; evening group starts at 7:00 PM",
       items: [
         { number: "01", title: "Aerobics", text: "A group cardio workout with repeated movements to build stamina and get your heart moving. Choose a comfortable pace; ask BME about class format and current availability.", link: "Explore aerobics", href: "/fitness" },
         { number: "02", title: "Strength training", text: "Practise resistance exercises to build practical strength and confidence. Beginners can ask staff for help choosing a suitable starting point and checking their form.", link: "Explore strength training", href: "/fitness" },
@@ -538,7 +538,9 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
   if ("catalogue" in value && !isRecord(value.catalogue)) return null;
   const savedHome = isRecord(value.home) ? value.home : {};
   const savedHero = isRecord(savedHome.hero) ? savedHome.hero : {};
+  const savedPrograms = isRecord(savedHome.programs) ? savedHome.programs : {};
   const isLegacyDefaultHero = savedHero.title === "Move with" && savedHero.accent === "purpose.";
+  const isLegacyDefaultSchedule = savedPrograms.scheduleTime === "7:00–9:00 AM";
   const hero = {
     ...DEFAULT_SITE_CONTENT.home.hero,
     ...savedHero,
@@ -548,6 +550,14 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
       accent: DEFAULT_SITE_CONTENT.home.hero.accent,
       lead: DEFAULT_SITE_CONTENT.home.hero.lead,
       supportingCopy: DEFAULT_SITE_CONTENT.home.hero.supportingCopy,
+    } : {}),
+  };
+  const programs = {
+    ...DEFAULT_SITE_CONTENT.home.programs,
+    ...savedPrograms,
+    ...(isLegacyDefaultSchedule ? {
+      scheduleLabel: DEFAULT_SITE_CONTENT.home.programs.scheduleLabel,
+      scheduleTime: DEFAULT_SITE_CONTENT.home.programs.scheduleTime,
     } : {}),
   };
   const catalogue = isRecord(value.catalogue) ? value.catalogue : {};
@@ -566,6 +576,7 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
     home: {
       ...savedHome,
       hero,
+      programs,
     },
     catalogue: Object.fromEntries(
       Object.entries(mergedCatalogue).map(([key, items]) => [

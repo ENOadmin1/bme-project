@@ -3,6 +3,7 @@ import Link from "next/link";
 import BmeLogo from "../../../components/bme-logo";
 import { recordMemberAttendance } from "../../../actions/memberships";
 import { MEMBER_WORKOUT_TYPES } from "../../../../lib/member-activity";
+import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -17,17 +18,6 @@ type MemberCheckInPageProps = {
     workout?: string;
   };
 };
-
-function getLagosDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-NG", {
@@ -47,7 +37,7 @@ export default async function MemberCheckInPage({ searchParams = {} }: MemberChe
   const { data: membership, error } = uuidPattern.test(token)
     ? await supabase
       .from("member_memberships")
-      .select("member_id, member_number, member_name, email, plan_name, status, expires_at")
+      .select("member_id, member_number, member_name, email, plan_name, status, starts_at, expires_at")
       .eq("qr_token", token)
       .maybeSingle()
     : { data: null, error: null };
@@ -95,12 +85,17 @@ export default async function MemberCheckInPage({ searchParams = {} }: MemberChe
     latestPayment = paymentData;
   }
 
-  const isExpired = Boolean(membership?.expires_at && membership.expires_at < getLagosDate());
-  const status = isExpired ? "expired" : membership?.status ?? "inactive";
+  const status = membership
+    ? getMembershipStatus(membership.status, membership.starts_at, membership.expires_at)
+    : "inactive";
+  const remainingValidityDays = membership
+    ? getRemainingValidityDays(membership.expires_at)
+    : null;
   const canCheckIn = Boolean(membership && status === "active");
   const messages: Record<string, string> = {
     success: "Attendance and workout type recorded.",
     inactive: "This membership is not active. Do not record attendance; update the membership if authorized.",
+    pending: "This membership has not reached its start date. Do not record attendance yet.",
     expired: "This membership has expired. Do not record attendance until its status and dates are reviewed.",
     invalid: "This QR code is not valid.",
     notfound: "No membership matches this QR code.",
@@ -148,7 +143,9 @@ export default async function MemberCheckInPage({ searchParams = {} }: MemberChe
               <article><strong>Phone</strong><p>{profile?.phone || "Not provided"}</p></article>
               <article><strong>Plan</strong><p>{membership.plan_name || "Not assigned"}</p></article>
               <article><strong>Status</strong><p><span className={`membership-status membership-status-${status}`}>{status}</span></p></article>
+              <article><strong>Starts</strong><p>{membership.starts_at ? formatDate(membership.starts_at) : "Not recorded"}</p></article>
               <article><strong>Expiry</strong><p>{membership.expires_at ? formatDate(membership.expires_at) : "No expiry date"}</p></article>
+              <article><strong>Validity remaining</strong><p>{remainingValidityDays === null ? "Not available" : `${remainingValidityDays} ${remainingValidityDays === 1 ? "day" : "days"} (including today)`}</p></article>
               <article><strong>Latest payment</strong><p>{latestPayment
                 ? `NGN ${Number(latestPayment.amount_ngn).toLocaleString("en-NG")} · ${latestPayment.payment_method} · ${formatDate(latestPayment.received_at)}`
                 : "No payment record"}</p></article>

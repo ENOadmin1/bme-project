@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { MEMBER_WORKOUT_TYPES } from "../../lib/member-activity";
+import { getLagosDate } from "../../lib/membership-dates";
 import { requireShopAdmin } from "../../lib/supabase/admin";
 
 const memberIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -16,28 +17,20 @@ function isValidDate(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function getLagosDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
 export async function updateMemberMembership(formData: FormData) {
   const memberId = String(formData.get("memberId") ?? "");
   const planName = String(formData.get("planName") ?? "").trim();
   const status = String(formData.get("status") ?? "");
+  const startsAt = String(formData.get("startsAt") ?? "");
   const expiresAt = String(formData.get("expiresAt") ?? "");
 
   if (
     !memberIdPattern.test(memberId)
     || planName.length > 80
     || !membershipStatuses.includes(status)
+    || (startsAt !== "" && !isValidDate(startsAt))
     || (expiresAt !== "" && !isValidDate(expiresAt))
+    || (startsAt !== "" && expiresAt !== "" && startsAt > expiresAt)
   ) {
     redirect("/admin/members?error=membership");
   }
@@ -48,6 +41,7 @@ export async function updateMemberMembership(formData: FormData) {
     .update({
       plan_name: planName,
       status,
+      starts_at: startsAt || null,
       expires_at: expiresAt || null,
       updated_at: new Date().toISOString(),
     })
@@ -123,7 +117,7 @@ export async function recordMemberAttendance(formData: FormData) {
   });
   const { data: membership, error: membershipError } = await supabase
     .from("member_memberships")
-    .select("member_id, status, expires_at")
+    .select("member_id, status, starts_at, expires_at")
     .eq("qr_token", token)
     .maybeSingle();
 
@@ -133,6 +127,9 @@ export async function recordMemberAttendance(formData: FormData) {
   if (!membership) redirect("/admin/members/check-in?checkin=notfound");
   if (membership.status !== "active") {
     redirect(`/admin/members/check-in?token=${encodeURIComponent(token)}&checkin=inactive`);
+  }
+  if (membership.starts_at && membership.starts_at > getLagosDate()) {
+    redirect(`/admin/members/check-in?token=${encodeURIComponent(token)}&checkin=pending`);
   }
   if (membership.expires_at && membership.expires_at < getLagosDate()) {
     redirect(`/admin/members/check-in?token=${encodeURIComponent(token)}&checkin=expired`);
