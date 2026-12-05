@@ -1,7 +1,3 @@
-alter table public.member_profiles
-  add column if not exists phone text
-  check (phone is null or char_length(phone) between 7 and 25);
-
 create sequence if not exists public.member_number_seq start with 1;
 
 create table if not exists public.member_memberships (
