@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PricingTable from "./components/pricing-table";
+import GymSchedule from "./components/gym-schedule";
 import { SiteFooter, SiteHeader } from "./components/site-chrome";
 import { getPublicSiteContent } from "../lib/site-content";
 
@@ -34,7 +35,7 @@ export default async function Home() {
           <p>{home.programs.eyebrow}</p>
           <h2>{home.programs.title}</h2>
         </div>
-        <p className="schedule-banner">{home.programs.scheduleLabel} <strong>{home.programs.scheduleTime}</strong></p>
+        <GymSchedule />
         <div className="program-grid">
           {home.programs.items.map((program) => (
             <article className="program-card" key={program.number}>

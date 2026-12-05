@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import GymSchedule from "../components/gym-schedule";
 import { getPublicSiteContent } from "../../lib/site-content";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default async function FitnessPage() {
       title="Build a stronger body."
       lead="Group fitness is one part of BME’s Body, Mind, Energy approach. Start with movement that fits your level and build sustainable routines over time."
     >
-      <p className="schedule-banner">{home.programs.scheduleLabel} <strong>{home.programs.scheduleTime}</strong></p>
+      <GymSchedule />
       <div className="content-card-grid">
         {home.programs.items.map((item) => (
           <article className="content-card" key={item.title}>
@@ -50,7 +51,7 @@ export default async function FitnessPage() {
         <h2>Build your routine one session at a time.</h2>
         <div className="prose-columns">
           <p>Starting a fitness routine can feel like a big change. BME’s group sessions create a regular time to move, practise, and build a habit. You can contact the team to discuss which session feels appropriate for your experience and goals.</p>
-          <p>Group sessions are listed for {home.programs.scheduleTime}. The exact activity schedule, coach availability, capacity, and booking requirements should be confirmed with BME before attending.</p>
+          <p>Morning group sessions run from 9:00 to 11:00 AM, and evening group sessions start at 7:00 PM. Confirm the specific activity, coach availability, capacity, and booking requirements with BME before attending.</p>
         </div>
       </section>
       <section className="category-subsection">

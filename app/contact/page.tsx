@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GymSchedule from "../components/gym-schedule";
 import { CategoryPage } from "../components/site-chrome";
 import { getBmeMapDirectionsUrl, getBmeMapEmbedUrl, getBmeWhatsAppUrl } from "../../lib/contact";
 import { getPublicSiteContent } from "../../lib/site-content";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const { settings, home } = await getPublicSiteContent();
+  const { settings } = await getPublicSiteContent();
   const directionsUrl = getBmeMapDirectionsUrl(settings.address);
   const mapEmbedUrl = getBmeMapEmbedUrl(settings.address);
   const whatsappUrl = getBmeWhatsAppUrl(
@@ -44,13 +45,13 @@ export default async function ContactPage() {
           allowFullScreen
         />
       </section>
-      <p className="schedule-banner">Classes run <strong>{home.programs.scheduleTime}</strong></p>
+      <GymSchedule />
       <section className="category-subsection">
         <p className="eyebrow"><span /> Enquiries</p>
         <h2>Tell us what you’re looking for.</h2>
         <p className="category-subsection-copy">Choose the route that suits you: call for a quick question, email for a detailed request, or message BME on WhatsApp about membership, classes, coaching, wellness, products, or a partnership. Say which service interests you and include any preferred dates or times so the team can respond with useful next steps.</p>
         <div className="prose-columns">
-          <p>For class or membership questions, confirm the current schedule, access details, and how to attend before travelling. Classes are listed for {home.programs.scheduleTime}; availability and booking requirements should be checked directly.</p>
+          <p>For class or membership questions, confirm the schedule, access details, availability, and booking requirements with BME before travelling.</p>
           <p>For products, include the item you are interested in and ask about current stock and delivery. Delivery fees are confirmed before dispatch. Prices and services not listed on the site are confirmed directly with BME.</p>
         </div>
         <div className="member-actions">
