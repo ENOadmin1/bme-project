@@ -51,6 +51,19 @@ export type SiteCoachRole = SiteCatalogueItem & {
   message: string;
 };
 
+export type SiteCoachingPackage = {
+  name: string;
+  amountNgn: number;
+};
+
+export type SiteCoachingService = SiteCatalogueItem & {
+  id: string;
+  department: string;
+  duration: string;
+  deliveryModes: string[];
+  packages: SiteCoachingPackage[];
+};
+
 export type SiteContent = {
   settings: {
     tagline: string;
@@ -135,6 +148,7 @@ export type SiteContent = {
     fitnessActivities: SiteCatalogueItem[];
     wellnessActivities: SiteCatalogueItem[];
     coachingRoles: SiteCoachRole[];
+    coachingServices: SiteCoachingService[];
     educationSubjects: SiteCatalogueItem[];
     onlineProgrammes: SiteCatalogueItem[];
     communityEvents: SiteCatalogueItem[];
@@ -330,6 +344,95 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { id: "boxing", number: "01", label: "BOXING", title: "Boxing coach", description: "Ask about boxing fundamentals, fitness boxing, and conditioning suited to your experience. BME will confirm whether a coach is available and explain the session format before you book.", status: "Enquire", focus: "Technique, footwork, fitness, and safe progressions.", message: "Hello BME, I’m interested in boxing coaching. Please confirm whether a coach is available, the session format, schedule, and price." },
       { id: "strength", number: "02", label: "STRENGTH", title: "Strength training coach", description: "Get guidance for building a consistent strength and conditioning routine, from beginner foundations to progressive training. Ask BME about coaching availability and a suitable starting point.", status: "Enquire", focus: "Strength training, conditioning, and movement basics.", message: "Hello BME, I’m interested in strength-training coaching. Please confirm whether a coach is available, the session format, schedule, and price." },
       { id: "yoga", number: "03", label: "YOGA", title: "Yoga and mobility coach", description: "Ask about yoga and mindful movement to explore mobility, balance, and a steady movement practice. BME can confirm the instructor, class level, format, and availability.", status: "Enquire", focus: "Yoga, mobility, balance, and breath-led movement.", message: "Hello BME, I’m interested in yoga and mobility coaching. Please confirm whether a coach is available, the session format, schedule, and price." },
+      { id: "mind", number: "04", label: "MIND", title: "Mind and habits coach", description: "Explore mindfulness, conscious living, discipline, and habit development as educational coaching topics. BME will confirm the facilitator, format, availability, and scope before you book.", status: "Enquire", focus: "Mindfulness, personal development, and practical habits.", message: "Hello BME, I’m interested in mind and habits coaching. Please confirm the facilitator, session format, availability, and price." },
+      { id: "lifestyle", number: "05", label: "LIFESTYLE", title: "Lifestyle and wellness coach", description: "Discuss lifestyle planning, daily routines, accountability, and general wellness guidance. BME will confirm the coach, programme details, and availability before a booking is agreed.", status: "Enquire", focus: "Lifestyle assessment, routine planning, and accountability.", message: "Hello BME, I’m interested in lifestyle coaching. Please confirm the coach, programme format, availability, and price." },
+    ],
+    coachingServices: [
+      {
+        id: "personal-training",
+        department: "BME Physical Coaching",
+        title: "Personal training",
+        description: "One-to-one fitness coaching tailored to your goals, current experience, and agreed training plan.",
+        duration: "45–60 minutes per session",
+        deliveryModes: ["Offline"],
+        packages: [
+          { name: "1 session", amountNgn: 10000 },
+          { name: "4 sessions", amountNgn: 36000 },
+          { name: "8 sessions", amountNgn: 68000 },
+          { name: "12 sessions", amountNgn: 96000 },
+        ],
+        status: "Enquire",
+      },
+      {
+        id: "private-yoga",
+        department: "BME Yoga & Movement",
+        title: "Private yoga",
+        description: "A private movement session to explore yoga, flexibility, balance, and breath-led practice.",
+        duration: "45–60 minutes",
+        deliveryModes: ["Offline"],
+        packages: [{ name: "1 session", amountNgn: 8000 }],
+        status: "Enquire",
+      },
+      {
+        id: "private-boxing",
+        department: "BME Physical Coaching",
+        title: "Private boxing",
+        description: "Individual boxing and combat-fitness coaching, with format, equipment, and contact level confirmed before booking.",
+        duration: "45–60 minutes",
+        deliveryModes: ["Offline"],
+        packages: [{ name: "1 session", amountNgn: 10000 }],
+        status: "Enquire",
+      },
+      {
+        id: "conscious-living",
+        department: "BME Mind Coaching",
+        title: "Conscious living consultation",
+        description: "A guided conversation about self-awareness, personal development, and practical approaches to everyday habits.",
+        duration: "45–60 minutes",
+        deliveryModes: ["Offline", "Online"],
+        packages: [{ name: "1 consultation", amountNgn: 20000 }],
+        status: "Enquire",
+      },
+      {
+        id: "lifestyle-coaching",
+        department: "BME Lifestyle Coaching",
+        title: "Lifestyle coaching",
+        description: "A structured period of lifestyle planning, routine development, wellness guidance, and accountability.",
+        duration: "4 weeks",
+        deliveryModes: ["Offline", "Online"],
+        packages: [{ name: "4-week programme", amountNgn: 50000 }],
+        status: "Enquire",
+      },
+      {
+        id: "online-personal-coaching",
+        department: "BME Physical Coaching",
+        title: "Online personal coaching",
+        description: "Remote personal coaching with workout planning and agreed progress check-ins.",
+        duration: "4 weeks",
+        deliveryModes: ["Online"],
+        packages: [{ name: "4-week programme", amountNgn: 35000 }],
+        status: "Enquire",
+      },
+      {
+        id: "online-yoga",
+        department: "BME Yoga & Movement",
+        title: "Online yoga membership",
+        description: "Monthly online yoga access. BME will confirm the class format, timetable, and included sessions before enrolment.",
+        duration: "Monthly",
+        deliveryModes: ["Online"],
+        packages: [{ name: "1 month", amountNgn: 10000 }],
+        status: "Enquire",
+      },
+      {
+        id: "online-mind-coaching",
+        department: "BME Mind Coaching",
+        title: "Online mind coaching",
+        description: "An online educational coaching session focused on mindfulness, personal development, or habit-building goals.",
+        duration: "45–60 minutes",
+        deliveryModes: ["Online"],
+        packages: [{ name: "1 session", amountNgn: 15000 }],
+        status: "Enquire",
+      },
     ],
     educationSubjects: [
       { title: "BME 101: Body, Mind, and Energy", description: "A proposed introduction to the BME framework and the ways its fitness, wellness, learning, and lifestyle ideas connect. Course format and learning outcomes will be shared when confirmed.", status: "Enquire" },
@@ -417,6 +520,9 @@ export function isSiteContent(value: unknown): value is SiteContent {
     && value.membershipPlans.every((plan) => plan.amount > 0)
     && Object.values(value.catalogue).every((items) =>
       items.every((item) => ["Available Now", "Coming Soon", "Enquire", "Future Development"].includes(item.status)),
+    )
+    && value.catalogue.coachingServices.every((service) =>
+      service.packages.length > 0 && service.packages.every((item) => item.amountNgn > 0),
     );
 }
 
@@ -428,13 +534,21 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
     ...DEFAULT_SITE_CONTENT.catalogue,
     ...catalogue,
   };
+  const savedRoles = Array.isArray(catalogue.coachingRoles) ? catalogue.coachingRoles : [];
+  const savedRoleIds = new Set(savedRoles.filter(isRecord).map((role) => role.id).filter((id): id is string => typeof id === "string"));
+  const coachingRoles = [
+    ...savedRoles,
+    ...DEFAULT_SITE_CONTENT.catalogue.coachingRoles.filter((role) => !savedRoleIds.has(role.id)),
+  ];
   const normalized = {
     ...value,
     catalogue: Object.fromEntries(
       Object.entries(mergedCatalogue).map(([key, items]) => [
         key,
-        Array.isArray(items)
-          ? items.map((item) => isRecord(item) && item.status === "Coming Soon" ? { ...item, status: "Enquire" } : item)
+        Array.isArray(key === "coachingRoles" ? coachingRoles : items)
+          ? (key === "coachingRoles" ? coachingRoles : items as unknown[]).map((item) =>
+              isRecord(item) && item.status === "Coming Soon" ? { ...item, status: "Enquire" } : item,
+            )
           : items,
       ]),
     ),

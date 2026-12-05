@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
 import { getPublicSiteContent } from "../../lib/site-content";
 import { getBmeWhatsAppUrl } from "../../lib/contact";
+import CoachingBookingForm from "../components/coaching-booking-form";
 
 export const metadata: Metadata = {
   title: "Talk to a Coach | BME — Body Mind Energy",
@@ -80,6 +81,47 @@ export default async function CoachPage() {
           ))}
         </div>
       </section>
+      <section className="coaching-service-section" aria-labelledby="coaching-services-title">
+        <div className="coaching-service-heading">
+          <p className="eyebrow"><span /> Coaching services</p>
+          <h2 id="coaching-services-title">Choose a place to begin.</h2>
+          <p>Explore offline and online coaching options across Body, Mind, and Energy. The prices below are suggested starting prices from BME’s developer brief; BME must confirm the current offer and final price before payment.</p>
+        </div>
+        <div className="coaching-service-grid">
+          {catalogue.coachingServices.map((service) => (
+            <article className="coaching-service-card" key={service.id}>
+              <div className="coaching-service-card-heading">
+                <span>{service.department}</span>
+                <OfferingStatus>{service.status}</OfferingStatus>
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <dl className="coaching-service-details">
+                <div><dt>Duration</dt><dd>{service.duration}</dd></div>
+                <div><dt>Delivery</dt><dd>{service.deliveryModes.join(" · ")}</dd></div>
+              </dl>
+              <ul className="coaching-package-list">
+                {service.packages.map((item) => (
+                  <li key={item.name}>
+                    <span>{item.name}</span>
+                    <strong>{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(item.amountNgn)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <a className="coaching-service-link" href="#coaching-request">Request this service <b aria-hidden="true">↓</b></a>
+            </article>
+          ))}
+        </div>
+        <p className="coaching-price-note">Prices and durations are editable by BME administrators. A booking is only confirmed after BME verifies the coach, time, delivery mode, price, and payment or approved arrangement.</p>
+      </section>
+      <section className="coaching-booking-section" id="coaching-request" aria-labelledby="coaching-booking-title">
+        <div className="coaching-booking-heading">
+          <p className="eyebrow"><span /> Booking request</p>
+          <h2 id="coaching-booking-title">Tell BME what works for you.</h2>
+          <p>Choose a service, package, delivery preference, and preferred time. Your details open in WhatsApp so BME can confirm availability. This is a request—not a confirmed appointment—and no payment is taken here.</p>
+        </div>
+        <CoachingBookingForm services={catalogue.coachingServices} whatsapp={settings.whatsapp} />
+      </section>
       <div className="content-card-grid">
         <article className="content-card">
           <OfferingStatus>Enquire</OfferingStatus>
@@ -121,9 +163,10 @@ export default async function CoachPage() {
         <h2>Start with your goals.</h2>
         <div className="prose-columns">
           <p>When you contact BME, you can share the kind of support you are looking for, your preferred training times, and whether you are interested in one-to-one or group guidance. No health information is needed for an initial enquiry.</p>
-          <p>BME will confirm service availability, session details, and pricing directly. No coach schedule or service price has been published on this page.</p>
+          <p>Coach schedules and final prices still need confirmation. The package prices above are suggested starting figures from the BME brief, not confirmed charges.</p>
         </div>
       </section>
+      <p className="scope-note">BME Coaching is for personalised sessions and programmes. Gym membership covers general facility access; BME Academy is the separate education and course platform.</p>
       <p className="scope-note">Coaching is educational and fitness-focused, not medical diagnosis or treatment. Clinical services require appropriately qualified professionals.</p>
       <div className="category-cta">
         <p>Share your goals and preferred time. BME will confirm service availability and pricing.</p>

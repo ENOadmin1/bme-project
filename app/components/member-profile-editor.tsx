@@ -116,18 +116,20 @@ export default function MemberProfileEditor({ memberName, profile, startEditing 
             )}
           </div>
         </div>
-        <dl className="profile-summary-grid">
-          <div><dt>Full name</dt><dd>{profile?.full_name || memberName}</dd></div>
-          <div><dt>Phone</dt><dd>{formatValue(profile?.phone)}</dd></div>
-          <div><dt>Age</dt><dd>{formatValue(profile?.age, profile?.age ? " years" : "")}</dd></div>
-          <div><dt>Sex</dt><dd>{formatValue(profile?.sex)}</dd></div>
-          <div><dt>Weight</dt><dd>{formatValue(profile?.weight_kg, profile?.weight_kg ? " kg" : "")}</dd></div>
-          <div><dt>Height</dt><dd>{formatHeightFeetInches(profile?.height_cm ?? null)}</dd></div>
-          <div><dt>Main goal</dt><dd>{formatValue(profile?.goal)}</dd></div>
-          <div><dt>Experience</dt><dd>{formatValue(profile?.experience)}</dd></div>
-          <div><dt>Training days/week</dt><dd>{formatValue(profile?.training_days)}</dd></div>
-          <div className="profile-summary-wide"><dt>Notes for your coach</dt><dd>{formatValue(profile?.limitations)}</dd></div>
-        </dl>
+        <table className="profile-details-table">
+          <tbody>
+            <tr><th scope="row">Full name</th><td>{profile?.full_name || memberName}</td></tr>
+            <tr><th scope="row">Phone</th><td>{formatValue(profile?.phone)}</td></tr>
+            <tr><th scope="row">Age</th><td>{formatValue(profile?.age, profile?.age ? " years" : "")}</td></tr>
+            <tr><th scope="row">Sex</th><td>{formatValue(profile?.sex)}</td></tr>
+            <tr><th scope="row">Weight</th><td>{formatValue(profile?.weight_kg, profile?.weight_kg ? " kg" : "")}</td></tr>
+            <tr><th scope="row">Height</th><td>{formatHeightFeetInches(profile?.height_cm ?? null)}</td></tr>
+            <tr><th scope="row">Main goal</th><td>{formatValue(profile?.goal)}</td></tr>
+            <tr><th scope="row">Experience</th><td>{formatValue(profile?.experience)}</td></tr>
+            <tr><th scope="row">Training days/week</th><td>{formatValue(profile?.training_days)}</td></tr>
+            <tr><th scope="row">Notes for your coach</th><td>{formatValue(profile?.limitations)}</td></tr>
+          </tbody>
+        </table>
         <div className="bmi-summary">
           <div><span>Estimated BMI</span><strong>{savedBmi === null ? "—" : savedBmi.toFixed(1)}</strong></div>
           <p>{getBmiCategory(savedBmi, profile?.age ?? null)}</p>

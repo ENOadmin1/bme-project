@@ -117,11 +117,13 @@ export async function signUp(formData: FormData) {
     redirect("/sign-up?error=configuration");
   }
 
-  const fullName = String(formData.get("fullName") ?? "").trim();
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const fullName = `${firstName} ${lastName}`.trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
-  if (!fullName || !email || !password) {
+  if (!firstName || !lastName || firstName.length > 40 || lastName.length > 40 || !email || !password) {
     redirect("/sign-up?error=invalid");
   }
   if (password.length < 8) {
@@ -134,7 +136,7 @@ export async function signUp(formData: FormData) {
     email,
     password,
     options: {
-      data: { full_name: fullName },
+      data: { first_name: firstName, last_name: lastName, full_name: fullName },
       emailRedirectTo: `${siteUrl}/auth/callback`,
     },
   });
