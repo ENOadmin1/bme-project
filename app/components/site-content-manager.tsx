@@ -253,7 +253,7 @@ export default function SiteContentManager({
 
       <details className="site-content-group">
         <summary>Page catalogues</summary>
-        <p>Edit the descriptions and availability labels used for fitness, coaching, education, online programmes, community events, and corporate wellness. Mark offerings Enquire until their schedules, delivery details, and availability are confirmed.</p>
+        <p>Edit descriptions, delivery modes, durations, and proposed package prices for coaching, plus availability labels for the other catalogues. Coaching prices are administrator-editable and should be confirmed before a booking is accepted.</p>
         <ValueEditor value={content.catalogue} label="Page catalogues" path={["catalogue"]} onChange={update} />
       </details>
 

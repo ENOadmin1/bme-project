@@ -19,7 +19,7 @@ export default function SignUpPage({ searchParams }: SignUpPageProps) {
       : searchParams.error === "password"
         ? "Choose a password with at least 8 characters."
         : searchParams.error === "invalid"
-          ? "Enter your name, a valid email address, and a password."
+          ? "Enter your first and last name, a valid email address, and a password."
           : searchParams.error === "signup"
           ? "Supabase couldn’t create your account. Check the email, password requirements, and whether email sign-ups are enabled. The dev-server terminal has the specific error."
             : null;
@@ -40,8 +40,16 @@ export default function SignUpPage({ searchParams }: SignUpPageProps) {
         {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
 
         <form className="auth-form" action={signUp}>
-          <label htmlFor="fullName">Your name</label>
-          <input id="fullName" name="fullName" type="text" autoComplete="name" required disabled={!configured} />
+          <div className="auth-name-fields">
+            <div>
+              <label htmlFor="firstName">First name</label>
+              <input id="firstName" name="firstName" type="text" autoComplete="given-name" maxLength={40} required disabled={!configured} />
+            </div>
+            <div>
+              <label htmlFor="lastName">Last name</label>
+              <input id="lastName" name="lastName" type="text" autoComplete="family-name" maxLength={40} required disabled={!configured} />
+            </div>
+          </div>
           <label htmlFor="email">Email address</label>
           <input id="email" name="email" type="email" autoComplete="email" required disabled={!configured} />
           <label htmlFor="password">Password</label>

@@ -47,6 +47,8 @@ Open `/admin/shop` to create products, edit descriptions and NGN prices, change 
 
 Run `supabase/site-content.sql` in the Supabase SQL Editor to enable the website content manager and public media bucket. Open `/admin` (or `/admin/content`) to edit shared contact details, the homepage, featured programs, page headings and introductions, page catalogues, and membership prices. Catalogue entries include editable descriptions and an availability status. Changes are saved to Supabase and read by the public site. The current content editor uses the existing site layout; it does not rearrange page sections.
 
+The `/coach` page includes an editable coaching service catalogue with delivery modes, durations, packages, and proposed NGN prices. Update these values under **Admin → Page catalogues → Coaching services**. The booking form prepares a request for WhatsApp; it does not reserve a time, store an appointment, or take payment. BME must confirm the coach, schedule, final price, and payment arrangement. Role cards are previews rather than named staff profiles until BME supplies verified coach names, qualifications, and photos.
+
 If Supabase is temporarily unreachable, public pages use the bundled default site copy and log the connection failure on the server. Admin content updates require Supabase to be available.
 
 The `/shop` cart saves in the visitor's browser and opens a WhatsApp order message addressed to the number configured in the website settings. BME confirms availability, delivery fees, and payment instructions in chat. The site does not take payment or reserve inventory.
