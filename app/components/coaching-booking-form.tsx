@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import type { SiteCoachingService } from "../../lib/site-content";
-import { getBmeWhatsAppUrl } from "../../lib/contact";
 
 function formatNgn(amount: number) {
   return new Intl.NumberFormat("en-NG", {
@@ -14,10 +13,10 @@ function formatNgn(amount: number) {
 
 export default function CoachingBookingForm({
   services,
-  whatsapp,
+  email,
 }: {
   services: SiteCoachingService[];
-  whatsapp: string;
+  email: string;
 }) {
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [packageIndex, setPackageIndex] = useState("0");
@@ -51,7 +50,11 @@ export default function CoachingBookingForm({
       "Please confirm coach availability, final price, and payment instructions. I understand this request does not reserve or confirm an appointment.",
     ].join("\n");
 
-    setRequestUrl(getBmeWhatsAppUrl(whatsapp, message));
+    const query = new URLSearchParams({
+      subject: `BME coaching enquiry from ${fullName}`,
+      body: message,
+    });
+    setRequestUrl(`mailto:${email}?${query.toString()}`);
   }
 
   if (services.length === 0) {
@@ -132,14 +135,14 @@ export default function CoachingBookingForm({
       )}
       <label className="coaching-booking-consent">
         <input type="checkbox" name="consent" required />
-        <span>I agree to send these details to BME in WhatsApp for follow-up. This request does not confirm or reserve a booking.</span>
+        <span>I agree to send these details to BME by email for follow-up. This request does not confirm or reserve a booking.</span>
       </label>
       <button className="button button-primary" type="submit">Prepare booking request <b aria-hidden="true">↗</b></button>
       {requestUrl && (
         <p className="coaching-booking-result" role="status">
-          Your request is ready. BME will confirm availability, coach assignment, and final price.
+          Your email request is ready. BME will confirm availability, coach assignment, and final price.
           {" "}
-          <a href={requestUrl} target="_blank" rel="noopener noreferrer">Continue to WhatsApp ↗</a>
+          <a href={requestUrl}>Open email draft ↗</a>
         </p>
       )}
     </form>

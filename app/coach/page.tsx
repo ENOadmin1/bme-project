@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
 import { getPublicSiteContent } from "../../lib/site-content";
-import { getBmeWhatsAppUrl } from "../../lib/contact";
 import CoachingBookingForm from "../components/coaching-booking-form";
 
 export const metadata: Metadata = {
@@ -10,10 +9,6 @@ export const metadata: Metadata = {
 
 export default async function CoachPage() {
   const { settings, catalogue } = await getPublicSiteContent();
-  const coachingEnquiryUrl = getBmeWhatsAppUrl(
-    settings.whatsapp,
-    "Hello BME, I’d like to ask about coaching. My goal is [briefly describe your goal], and my preferred days/times are [add availability]. Please confirm the available coaching options and prices.",
-  );
   return (
     <CategoryPage
       pageKey="coach"
@@ -32,19 +27,16 @@ export default async function CoachPage() {
           <h2>Support shaped around your goals.</h2>
           <p>Ask BME about one-to-one fitness training, assessments and goal setting, strength and conditioning, beginner guidance, or a suitable group activity. We’ll confirm the coach, location, timetable, session format, and price before you book.</p>
           <dl className="coach-availability">
-            <div><dt>Current booking route</dt><dd>WhatsApp enquiry</dd></div>
+            <div><dt>Current enquiry route</dt><dd>Email BME</dd></div>
             <div><dt>Coach schedule</dt><dd>Confirm with BME</dd></div>
             <div><dt>Session prices</dt><dd>Confirm before booking</dd></div>
           </dl>
           <div className="member-actions coach-primary-actions">
             <a
               className="button button-primary"
-              href={coachingEnquiryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Start a WhatsApp conversation with the BME coaching team"
+              href={`mailto:${settings.email}?subject=Ask%20about%20BME%20coaching`}
             >
-              WhatsApp the coach team <b aria-hidden="true">↗</b>
+              Email the coach team <b aria-hidden="true">↗</b>
             </a>
             <a className="button button-ghost" href={`mailto:${settings.email}?subject=Book%20a%20BME%20coach`}>Email BME</a>
           </div>
@@ -70,11 +62,9 @@ export default async function CoachPage() {
                 <p className="coach-profile-focus"><strong>Focus</strong>{profile.focus}</p>
                 <a
                   className="coach-profile-button"
-                  href={getBmeWhatsAppUrl(settings.whatsapp, profile.message)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${settings.email}?subject=${encodeURIComponent(`Coaching enquiry: ${profile.title}`)}&body=${encodeURIComponent(profile.message)}`}
                 >
-                  Ask about this coach <b aria-hidden="true">↗</b>
+                  Email about this coach <b aria-hidden="true">↗</b>
                 </a>
               </div>
             </article>
@@ -118,9 +108,9 @@ export default async function CoachPage() {
         <div className="coaching-booking-heading">
           <p className="eyebrow"><span /> Booking request</p>
           <h2 id="coaching-booking-title">Tell BME what works for you.</h2>
-          <p>Choose a service, package, delivery preference, and preferred time. Your details open in WhatsApp so BME can confirm availability. This is a request—not a confirmed appointment—and no payment is taken here.</p>
+          <p>Choose a service, package, delivery preference, and preferred time. Your details open in an email draft so BME can confirm availability. This is a request—not a confirmed appointment—and no payment is taken here.</p>
         </div>
-        <CoachingBookingForm services={catalogue.coachingServices} whatsapp={settings.whatsapp} />
+        <CoachingBookingForm services={catalogue.coachingServices} email={settings.email} />
       </section>
       <div className="content-card-grid">
         <article className="content-card">
@@ -171,7 +161,7 @@ export default async function CoachPage() {
       <div className="category-cta">
         <p>Share your goals and preferred time. BME will confirm service availability and pricing.</p>
         <div className="member-actions">
-          <a className="button button-primary" href={coachingEnquiryUrl} target="_blank" rel="noopener noreferrer">Ask on WhatsApp <b>↗</b></a>
+          <a className="button button-primary" href={`mailto:${settings.email}?subject=Ask%20about%20BME%20coaching`}>Email the coach team <b>↗</b></a>
           <a className="button button-ghost" href={`mailto:${settings.email}?subject=Book%20a%20BME%20coach`}>Email BME</a>
         </div>
       </div>

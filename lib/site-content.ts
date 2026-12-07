@@ -163,7 +163,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     phone: "09064322414",
     whatsapp: "08160708140",
     email: "exceptionalnumberedoasis@gmail.com",
-    address: "15 Omotayo Awoyemi Crescent, Sabo Oniba, Ojo, Lagos, Nigeria",
+    address: "17 Omotayo Awoyemi Crescent, Sabo Oniba, Ojo, Lagos State, Nigeria",
   },
   home: {
     hero: {
@@ -537,6 +537,7 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
   if (!isRecord(value)) return null;
   if ("catalogue" in value && !isRecord(value.catalogue)) return null;
   const savedHome = isRecord(value.home) ? value.home : {};
+  const savedSettings = isRecord(value.settings) ? value.settings : {};
   const savedHero = isRecord(savedHome.hero) ? savedHome.hero : {};
   const savedPrograms = isRecord(savedHome.programs) ? savedHome.programs : {};
   const isLegacyDefaultHero = savedHero.title === "Move with" && savedHero.accent === "purpose.";
@@ -573,6 +574,13 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
   ];
   const normalized = {
     ...value,
+    settings: {
+      ...DEFAULT_SITE_CONTENT.settings,
+      ...savedSettings,
+      ...(savedSettings.address === "15 Omotayo Awoyemi Crescent, Sabo Oniba, Ojo, Lagos, Nigeria"
+        ? { address: DEFAULT_SITE_CONTENT.settings.address }
+        : {}),
+    },
     home: {
       ...savedHome,
       hero,
