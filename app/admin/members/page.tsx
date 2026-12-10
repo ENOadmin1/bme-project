@@ -7,16 +7,21 @@ import { formatHeightFeetInches } from "../../../lib/member-height";
 import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../lib/supabase/admin";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Member Profiles | BME — Body Mind Energy",
 };
 
 type AdminMembersPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     error?: string;
     saved?: string;
-  };
+  }>;
 };
 
 function display(value: string | number | null | undefined, suffix = "") {
@@ -31,7 +36,8 @@ function formatDate(value: string | null) {
   }).format(new Date(`${value}T12:00:00+01:00`));
 }
 
-export default async function AdminMembersPage({ searchParams = {} }: AdminMembersPageProps) {
+export default async function AdminMembersPage(props: AdminMembersPageProps) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await requireShopAdmin();
   const [
     { data: memberships, error: membershipsError },

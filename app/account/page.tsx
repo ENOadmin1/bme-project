@@ -13,16 +13,21 @@ import { getRequestOrigin, isLocalSiteOrigin } from "../../lib/request-origin";
 import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../lib/membership-dates";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 
 type AccountPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     profile?: string;
     membership?: string;
     setup?: string;
     workout?: string;
     error?: string;
-  };
+  }>;
 };
 
 function formatClassDate(value: string) {
@@ -56,7 +61,8 @@ function getRouteSvgPath(value: unknown) {
   }).join(" ");
 }
 
-export default async function AccountPage({ searchParams = {} }: AccountPageProps) {
+export default async function AccountPage(props: AccountPageProps) {
+  const searchParams = await props.searchParams;
   if (!getSupabaseConfig()) {
     redirect("/login?error=configuration");
   }

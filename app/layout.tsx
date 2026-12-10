@@ -3,6 +3,11 @@ import PwaRegister from "./components/pwa-register";
 import ScrollProgress from "./components/scroll-progress";
 import "./globals.css";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "BME — Body Mind Energy",
   description: "Discover BME Fitness & Wellness: a Body, Mind, Energy ecosystem for fitness, wellness, education, products, media, community, and digital programmes.",

@@ -4,19 +4,25 @@ import { requestPasswordReset } from "../actions/auth";
 import BmeLogo from "../components/bme-logo";
 import { getSupabaseConfig } from "../../lib/supabase/config";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Reset Password | BME — Body Mind Energy",
 };
 
 type ForgotPasswordPageProps = {
-  searchParams: {
+  searchParams: Promise<{
     error?: string;
     message?: string;
-  };
+  }>;
 };
 
-export default function ForgotPasswordPage({ searchParams }: ForgotPasswordPageProps) {
+export default async function ForgotPasswordPage(props: ForgotPasswordPageProps) {
+  const searchParams = await props.searchParams;
   const configured = Boolean(getSupabaseConfig());
   const errorMessage =
     searchParams.error === "configuration"

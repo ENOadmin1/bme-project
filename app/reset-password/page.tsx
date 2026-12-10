@@ -3,18 +3,24 @@ import Link from "next/link";
 import { updatePassword } from "../actions/auth";
 import BmeLogo from "../components/bme-logo";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Choose a New Password | BME — Body Mind Energy",
 };
 
 type ResetPasswordPageProps = {
-  searchParams: {
+  searchParams: Promise<{
     error?: string;
-  };
+  }>;
 };
 
-export default function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
+export default async function ResetPasswordPage(props: ResetPasswordPageProps) {
+  const searchParams = await props.searchParams;
   const errorMessage =
     searchParams.error === "password"
       ? "Choose a password with at least 8 characters."
