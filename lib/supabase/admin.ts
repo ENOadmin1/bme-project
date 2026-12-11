@@ -30,7 +30,7 @@ export async function requireShopAdmin({
     }
     user = data.user;
   } else {
-    user = getMiddlewareAuthUser();
+    user = await getMiddlewareAuthUser();
   }
   if (!user) redirect(`/login?next=${encodeURIComponent(safeNextPath)}`);
   if (user.app_metadata?.role !== "admin") redirect("/account?error=admin");

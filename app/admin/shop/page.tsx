@@ -5,11 +5,6 @@ import { requireShopAdmin } from "../../../lib/supabase/admin";
 import { SHOP_PRODUCT_IMAGE_BUCKET, type ShopProductView } from "../../../lib/shop-products";
 import AdminShopManager from "../../components/admin-shop-manager";
 
-// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
-// Remove this opt-out after verifying the segment passes validation without it.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-export const instant = false;
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Shop Management | BME — Body Mind Energy",

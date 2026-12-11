@@ -1,6 +1,6 @@
-import { headers, type UnsafeUnwrappedHeaders } from "next/headers";
+import { headers } from "next/headers";
 
-export function getRequestOrigin() {
+export async function getRequestOrigin() {
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
   if (configuredOrigin) {
     try {
@@ -14,8 +14,7 @@ export function getRequestOrigin() {
     }
   }
 
-  const requestHeaders = (/*  Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-  headers() as unknown as async / await);
+  const requestHeaders = await headers();
   const host = (
     requestHeaders.get("x-forwarded-host")
     ?? requestHeaders.get("host")

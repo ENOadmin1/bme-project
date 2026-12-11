@@ -7,11 +7,6 @@ import { getRequestOrigin, isLocalSiteOrigin } from "../../../../lib/request-ori
 import { getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
-// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
-// Remove this opt-out after verifying the segment passes validation without it.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-export const instant = false;
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Print Membership Pass | BME — Body Mind Energy",
@@ -51,7 +46,7 @@ export default async function MemberPassPage(props: MemberPassPageProps) {
     throw new Error(`Unable to load the printable membership pass: ${error.message}`);
   }
 
-  const siteOrigin = membership ? getRequestOrigin() : null;
+  const siteOrigin = membership ? await getRequestOrigin() : null;
   const isLocalOrigin = siteOrigin ? isLocalSiteOrigin(siteOrigin) : false;
   const qrCode = membership && siteOrigin
     ? await QRCode.toDataURL(
