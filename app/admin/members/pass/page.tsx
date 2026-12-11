@@ -7,15 +7,20 @@ import { getRequestOrigin, isLocalSiteOrigin } from "../../../../lib/request-ori
 import { getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Print Membership Pass | BME — Body Mind Energy",
 };
 
 type MemberPassPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     member_id?: string;
-  };
+  }>;
 };
 
 const memberIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -27,7 +32,8 @@ function formatDate(value: string) {
   }).format(new Date(`${value}T12:00:00+01:00`));
 }
 
-export default async function MemberPassPage({ searchParams = {} }: MemberPassPageProps) {
+export default async function MemberPassPage(props: MemberPassPageProps) {
+  const searchParams = await props.searchParams;
   const memberId = searchParams.member_id ?? "";
   const { supabase, user } = await requireShopAdmin({
     nextPath: `/admin/members/pass?member_id=${encodeURIComponent(memberId)}`,

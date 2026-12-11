@@ -6,17 +6,22 @@ import { MEMBER_WORKOUT_TYPES } from "../../../../lib/member-activity";
 import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Member Check-in | BME — Body Mind Energy",
 };
 
 type MemberCheckInPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     token?: string;
     checkin?: string;
     workout?: string;
-  };
+  }>;
 };
 
 function formatDate(value: string) {
@@ -28,7 +33,8 @@ function formatDate(value: string) {
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export default async function MemberCheckInPage({ searchParams = {} }: MemberCheckInPageProps) {
+export default async function MemberCheckInPage(props: MemberCheckInPageProps) {
+  const searchParams = await props.searchParams;
   const token = searchParams.token ?? "";
   const { supabase, user } = await requireShopAdmin({
     nextPath: `/admin/members/check-in?token=${encodeURIComponent(token)}`,

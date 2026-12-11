@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { headers, type UnsafeUnwrappedHeaders } from "next/headers";
 
 export type MiddlewareAuthUser = {
   id: string;
@@ -21,7 +21,8 @@ function decodeHeader(value: string | null) {
 }
 
 export function getMiddlewareAuthUser(): MiddlewareAuthUser | null {
-  const requestHeaders = headers();
+  const requestHeaders = (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+  headers() as unknown as UnsafeUnwrappedHeaders);
   const id = requestHeaders.get("x-bme-auth-user-id");
   if (!id) return null;
 
