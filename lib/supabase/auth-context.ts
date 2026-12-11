@@ -1,4 +1,4 @@
-import { headers, type UnsafeUnwrappedHeaders } from "next/headers";
+import { headers } from "next/headers";
 
 export type MiddlewareAuthUser = {
   id: string;
@@ -20,9 +20,8 @@ function decodeHeader(value: string | null) {
   }
 }
 
-export function getMiddlewareAuthUser(): MiddlewareAuthUser | null {
-  const requestHeaders = (/* Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-  headers() as unknown as async / await);
+export async function getMiddlewareAuthUser(): Promise<MiddlewareAuthUser | null> {
+  const requestHeaders = await headers();
   const id = requestHeaders.get("x-bme-auth-user-id");
   if (!id) return null;
 

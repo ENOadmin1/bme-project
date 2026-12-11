@@ -6,11 +6,6 @@ import { MEMBER_WORKOUT_TYPES } from "../../../../lib/member-activity";
 import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
-// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
-// Remove this opt-out after verifying the segment passes validation without it.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-export const instant = false;
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Member Check-in | BME — Body Mind Energy",

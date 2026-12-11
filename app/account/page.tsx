@@ -67,7 +67,7 @@ export default async function AccountPage(props: AccountPageProps) {
     redirect("/login?error=configuration");
   }
 
-  const user = getMiddlewareAuthUser();
+  const user = await getMiddlewareAuthUser();
   if (!user) {
     redirect("/login");
   }
@@ -182,7 +182,7 @@ export default async function AccountPage(props: AccountPageProps) {
     const [resource, error] = queryError;
     throw new Error(`Unable to load your BME ${resource} (${error.code}): ${error.message}`);
   }
-  const membershipOrigin = membership ? getRequestOrigin() : null;
+  const membershipOrigin = membership ? await getRequestOrigin() : null;
   const membershipSiteIsLocal = membershipOrigin ? isLocalSiteOrigin(membershipOrigin) : false;
   const membershipQr = membership && membershipOrigin
     ? await QRCode.toDataURL(
