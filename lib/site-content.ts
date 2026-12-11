@@ -169,7 +169,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     hero: {
       eyebrow: "BME Fitness",
       title: "Stronger body.",
-      accent: "Stronger mind.\nBetter you.",
+      accent: "Clearer mind.\nBetter you.",
       lead: "Your fitness journey starts here.",
       supportingCopy: [
         "Transform your body, build confidence, and discover how far you can truly push yourself at BME Fitness.",
@@ -541,6 +541,8 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
   const savedHero = isRecord(savedHome.hero) ? savedHome.hero : {};
   const savedPrograms = isRecord(savedHome.programs) ? savedHome.programs : {};
   const isLegacyDefaultHero = savedHero.title === "Move with" && savedHero.accent === "purpose.";
+  const isLegacyBmeHero = savedHero.title === "Stronger body."
+    && savedHero.accent === "Stronger mind.\nBetter you.";
   const isLegacyDefaultSchedule = savedPrograms.scheduleTime === "7:00–9:00 AM";
   const hero = {
     ...DEFAULT_SITE_CONTENT.home.hero,
@@ -552,6 +554,7 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
       lead: DEFAULT_SITE_CONTENT.home.hero.lead,
       supportingCopy: DEFAULT_SITE_CONTENT.home.hero.supportingCopy,
     } : {}),
+    ...(isLegacyBmeHero ? { accent: DEFAULT_SITE_CONTENT.home.hero.accent } : {}),
   };
   const programs = {
     ...DEFAULT_SITE_CONTENT.home.programs,

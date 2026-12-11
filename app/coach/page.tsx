@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import PhotoPlaceholder from "../components/photo-placeholder";
 import { getPublicSiteContent } from "../../lib/site-content";
 import CoachingBookingForm from "../components/coaching-booking-form";
 
@@ -23,8 +24,7 @@ export default async function CoachPage() {
     >
       <section className="coach-preview-panel">
         <figure className="coach-preview-figure">
-          <img src="/images/bme-coach-preview.svg" alt="Illustrative BME fitness coach concept, not a photograph of a real staff member" />
-          <figcaption>Illustrative coach-profile preview · not a real staff photo</figcaption>
+          <PhotoPlaceholder label="BME coach" className="coach-preview-photo-placeholder" />
         </figure>
         <div className="coach-preview-copy">
           <OfferingStatus>Enquire</OfferingStatus>

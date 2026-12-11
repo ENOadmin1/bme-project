@@ -47,7 +47,7 @@ Open `/admin/shop` to create products, edit descriptions and NGN prices, change 
 
 Run `supabase/site-content.sql` in the Supabase SQL Editor to enable the website content manager and public media bucket. Open `/admin` (or `/admin/content`) to edit shared contact details, the homepage, featured programs, page headings and introductions, page catalogues, and membership prices. Catalogue entries include editable descriptions and an availability status. Changes are saved to Supabase and read by the public site. The current content editor uses the existing site layout; it does not rearrange page sections.
 
-The `/coach` page includes an editable coaching service catalogue with delivery modes, durations, packages, and proposed NGN prices. Update these values under **Admin → Page catalogues → Coaching services**. Coaching enquiries and booking requests open an email draft; they do not reserve a time, store an appointment, or take payment. BME must confirm the coach, schedule, final price, and payment arrangement. Role cards are previews rather than named staff profiles until BME supplies verified coach names, qualifications, and photos. The coach page does not display or link to a coach phone/WhatsApp number.
+The `/coach` page includes an editable coaching service catalogue with delivery modes, durations, packages, and proposed NGN prices. Update these values under **Admin → Page catalogues → Coaching services**. Coaching enquiries and booking requests open an email draft; they do not reserve a time, store an appointment, or take payment. BME must confirm the coach, schedule, final price, and payment arrangement. The lead coach portrait is marked “photo coming soon”; role cards remain previews rather than named staff profiles until BME supplies verified coach names, qualifications, and photos. The coach page does not display or link to a coach phone/WhatsApp number.
 
 If Supabase is temporarily unreachable, public pages use the bundled default site copy and log the connection failure on the server. Admin content updates require Supabase to be available.
 
@@ -67,23 +67,27 @@ Configure the Paystack test webhook to `https://<your-site>/api/paystack/webhook
 
 Before launching this update, rerun `supabase/member-memberships.sql` in the existing Supabase project so the new `starts_at` column and its admin update permission are present; existing memberships are deliberately not backfilled with guessed start dates. For a new setup, apply the scripts from the `supabase` directory in the Supabase SQL Editor: `member-profiles.sql`, `member-memberships.sql`, `paystack-test-payments.sql`, `member-workouts.sql`, `member-data.sql`, `shop-management.sql`, and `site-content.sql`. Run `update-membership-plans.sql` afterward only if a `public` row already exists in `site_content`; without that row, the website uses its default plans. Run `update-fitness-programs.sql` after deploying the updated code if the `public` content row already exists, so the editable homepage and category introductions show the current programme descriptions. Run `update-member-workout-types.sql` to refresh activity options on an existing attendance table. Grant the intended staff account using `grant-admin-role.sql`, then have that user sign out and back in.
 
-### Deploy this project to Vercel
+### Deploy this project to Cloudflare Workers
 
-1. Import the GitHub repository and deploy the branch containing the current site code. Vercel's project must be connected to the repository and branch that include the Membership and Shop routes.
-2. In Vercel project settings, add these environment variables for Production. Use the values from the same Supabase project that contains the BME tables. The publishable key is public; do not use a Supabase secret or service-role key in any `NEXT_PUBLIC_` variable.
+This project uses vinext to run its Next.js application on Cloudflare Workers. vinext is in beta; run `npx vinext check` and review any compatibility warnings before launch. The production source branch is `main`.
+
+1. In Cloudflare, connect the `ENOadmin1/bme-project` GitHub repository to a Workers Build and set its production branch to `main`. Use `npm run build:vinext` as the build command and `npm run deploy:vinext` as the deploy command. The first deployment may also require deploying the response-store Worker with `npm run deploy:response-store`; check the Cloudflare build output for any missing Worker or bucket resource.
+2. In **Workers Builds → Settings → Build variables and secrets**, set the following public values for the Production build. Also add them under the Worker’s **Settings → Variables and Secrets** for runtime access. Use the values from the same Supabase project that contains the BME tables. The publishable key is public; never put a Supabase secret or service-role key in a `NEXT_PUBLIC_` variable.
 
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
-   NEXT_PUBLIC_SITE_URL=https://bme-project-bay.vercel.app
+   NEXT_PUBLIC_SITE_URL=https://bodymindenergyfitness.com
    ```
 
-3. In Supabase Authentication URL settings, set the Site URL to `https://bme-project-bay.vercel.app` and add these allowed redirect URLs:
-   - `https://bme-project-bay.vercel.app/auth/callback`
-   - `https://bme-project-bay.vercel.app/auth/callback?next=%2Freset-password`
-4. Save the environment variables and redeploy the Vercel Production deployment; Next.js reads these public variables at build time. Then check `/login`, `/membership`, and `/shop` on the deployed domain, followed by sign-up, email confirmation, sign-in, and password reset.
+3. Confirm `bodymindenergyfitness.com` is listed as an active zone in the Cloudflare account that will own the site. Its public DNS currently points to Cloudflare nameservers; do not change nameservers unless the Cloudflare dashboard specifically requires it. If Cloudflare asks for a nameserver change, first confirm the existing DNS records—especially MX and TXT records used for email—are present in the destination zone. The domain registration can remain with its current registrar.
+4. Attach `bodymindenergyfitness.com` to the deployed Worker under **Settings → Domains & Routes**.
+5. In Supabase Authentication URL settings, set the Site URL to `https://bodymindenergyfitness.com` and add both allowed redirect URLs:
+   - `https://bodymindenergyfitness.com/auth/callback`
+   - `https://bodymindenergyfitness.com/auth/callback?next=%2Freset-password`
+6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, followed by sign-up, email confirmation, sign-in, and password reset.
 
-For Vercel Preview deployments, set a Preview-specific `NEXT_PUBLIC_SITE_URL` and allow that preview callback origin in Supabase before testing email sign-in or password reset there. The ignored local `.env.local` file only configures this computer; it does not configure Vercel.
+Do not configure Paystack test credentials in Production. The ignored local `.env.local` file only configures this computer; it does not configure Cloudflare. Keep all service-role and Paystack keys in Worker runtime secrets, never in the Git repository or build variables.
 
 Set the deployed `/auth/callback` and password-recovery callback URLs in Supabase Auth settings, configure email delivery, then test membership status, QR check-in, and mobile workout permissions on the deployed site. QR scans and phone sensors require the HTTPS origin to work from members' phones.
 
