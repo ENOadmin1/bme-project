@@ -21,8 +21,8 @@ function decodeHeader(value: string | null) {
 }
 
 export function getMiddlewareAuthUser(): MiddlewareAuthUser | null {
-  const requestHeaders = (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-  headers() as unknown as UnsafeUnwrappedHeaders);
+  const requestHeaders = (/* Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+  headers() as unknown as async / await);
   const id = requestHeaders.get("x-bme-auth-user-id");
   if (!id) return null;
 
