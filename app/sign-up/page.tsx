@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 type SignUpPageProps = {
   searchParams: Promise<{
     error?: string;
+    message?: string;
   }>;
 };
 
@@ -19,9 +20,13 @@ export default async function SignUpPage(props: SignUpPageProps) {
       ? "Member accounts aren’t configured yet. Add the Supabase settings described in the README."
       : searchParams.error === "invalid"
         ? "Enter your first and last name and a valid email address."
-        : searchParams.error === "signup"
-          ? "Supabase couldn’t send your verification code. Check the email and confirm that email sign-ups are enabled."
-          : null;
+        : searchParams.error === "password"
+          ? "Choose a password with at least 8 characters."
+          : searchParams.error === "mismatch"
+            ? "The passwords don’t match. Please try again."
+            : searchParams.error === "signup"
+              ? "We couldn’t create your account. Check your details and try again, or contact BME for help."
+              : null;
 
   return (
     <main className="auth-page">
@@ -29,7 +34,7 @@ export default async function SignUpPage(props: SignUpPageProps) {
         <Link className="brand auth-brand" href="/" aria-label="BME home"><BmeLogo /></Link>
         <p className="eyebrow"><span /> Begin your BME journey</p>
         <h1 id="signup-title">Join BME.</h1>
-        <p className="auth-intro">Create your member account. We’ll email a one-time code to verify your address and sign you in. After verification, you’ll go to your account’s attendance section.</p>
+        <p className="auth-intro">Create your member account with your email and a password. You’ll go to your account’s attendance section after signing up.</p>
 
         {!configured && (
           <p className="auth-notice" role="status">
@@ -37,6 +42,11 @@ export default async function SignUpPage(props: SignUpPageProps) {
           </p>
         )}
         {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
+        {searchParams.message === "check-email" && (
+          <p className="auth-notice" role="status">
+            Check your inbox for the email confirmation link. After confirming your email, you’ll be signed in and taken to your member account.
+          </p>
+        )}
 
         <form className="auth-form" action={signUp}>
           <div className="auth-name-fields">
@@ -51,8 +61,12 @@ export default async function SignUpPage(props: SignUpPageProps) {
           </div>
           <label htmlFor="email">Email address</label>
           <input id="email" name="email" type="email" autoComplete="email" required disabled={!configured} />
-          <p className="auth-hint">No password needed. Enter the six-digit code from your email to finish signing up.</p>
-          <button className="button button-primary" type="submit" disabled={!configured}>Email me a verification code</button>
+          <label htmlFor="password">Password</label>
+          <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required disabled={!configured} />
+          <label htmlFor="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} required disabled={!configured} />
+          <p className="auth-hint">Use at least 8 characters. Keep your password private.</p>
+          <button className="button button-primary" type="submit" disabled={!configured}>Create member account</button>
         </form>
 
         <p className="auth-switch">Already a member? <Link href="/login">Log in</Link></p>
