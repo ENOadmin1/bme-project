@@ -76,6 +76,10 @@ function formatNaira(amount: number) {
 }
 
 export default function ShopCatalog({ products, whatsappNumber, catalogMessage }: ShopCatalogProps) {
+  const visibleProducts = useMemo(
+    () => products.filter((product) => Boolean(product.imageUrl?.trim())),
+    [products],
+  );
   const [cart, setCart] = useState<Cart>({});
   const [cartReady, setCartReady] = useState(false);
   const [cartNotice, setCartNotice] = useState("");
@@ -85,7 +89,7 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
       const saved = window.localStorage.getItem(cartStorageKey);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        setCart(readCart(parsed, products));
+        setCart(readCart(parsed, visibleProducts));
       }
     } catch (error) {
       console.error("Could not restore the BME cart", error);
@@ -93,7 +97,7 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
     } finally {
       setCartReady(true);
     }
-  }, [products]);
+  }, [visibleProducts]);
 
   useEffect(() => {
     if (!cartReady) return;
@@ -106,7 +110,7 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
   }, [cart, cartReady]);
 
   const pricingItems = useMemo<PriceItem[]>(
-    () => products.map((product) => ({
+    () => visibleProducts.map((product) => ({
       id: product.id,
       name: product.name,
       amount: product.price_ngn,
@@ -114,14 +118,14 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
       imageUrl: product.imageUrl,
       sizeOptions: getSizeOptions(product),
     })),
-    [products],
+    [visibleProducts],
   );
 
   const cartItems = Object.entries(cart)
     .map(([key, line]) => ({
       key,
       line,
-      product: products.find((product) => product.id === line.productId),
+      product: visibleProducts.find((product) => product.id === line.productId),
     }))
     .filter((item): item is { key: string; line: CartLine; product: ShopProductView } => Boolean(item.product));
   const itemCount = cartItems.reduce((total, item) => total + item.line.quantity, 0);
@@ -137,7 +141,7 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
         quantity: Math.min((current[key]?.quantity ?? 0) + 1, 99),
       },
     }));
-    const product = products.find((item) => item.id === productId);
+    const product = visibleProducts.find((item) => item.id === productId);
     if (product) setCartNotice(`${product.name}${size ? ` (${size})` : ""} added to your cart.`);
   }
 
@@ -174,17 +178,18 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
   return (
     <div className="shop-commerce-layout">
       <div>
-        {products.length > 0 && catalogMessage ? (
+        {visibleProducts.length > 0 && catalogMessage ? (
           <div className="shop-catalog-notice" role="status">
             <p>{catalogMessage}</p>
             <a className="button button-primary" href={generalWhatsAppHref} target="_blank" rel="noopener noreferrer">Chat with BME on WhatsApp <b aria-hidden="true">↗</b></a>
           </div>
         ) : null}
-        {products.length > 0 ? (
+        {visibleProducts.length > 0 ? (
           <PricingTable
             items={pricingItems}
             gridClassName="shop-prices"
             showImagePlaceholders
+            allowCurrencySelection={false}
             onAddToCart={addToCart}
           />
         ) : (
@@ -192,7 +197,7 @@ export default function ShopCatalog({ products, whatsappNumber, catalogMessage }
             <div className="shop-empty-state-copy">
               <p className="eyebrow"><span /> Shop update</p>
               <h2 id="shop-empty-title">The online catalogue is empty right now.</h2>
-              <p>{catalogMessage ?? "There are no products listed for online orders at the moment."}</p>
+              <p>{catalogMessage ?? "Products without a product photo are hidden while BME prepares their images. Message BME to ask about availability."}</p>
               <p>The apparel gallery below shows design references, not confirmed stock. Message BME to check products, sizes, prices, and delivery.</p>
               <a className="button button-primary" href={generalWhatsAppHref} target="_blank" rel="noopener noreferrer">
                 Ask about shop products <b aria-hidden="true">↗</b>

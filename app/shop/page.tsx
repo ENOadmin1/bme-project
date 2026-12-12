@@ -135,7 +135,7 @@ export default async function ShopPage() {
 
         <div className="shop-order-note">
           <p>Your cart opens a WhatsApp message with the products, quantities, and estimated subtotal. BME confirms availability, delivery fees, and payment instructions in chat.</p>
-          <a className="button button-primary" href={`mailto:${contact.email}?subject=BME%20shop%20enquiry`}>Email the BME team <b>↗</b></a>
+          {contact.email.trim() && <a className="button button-primary" href={`mailto:${contact.email.trim()}?subject=BME%20shop%20enquiry`}>Email the BME team <b>↗</b></a>}
         </div>
 
         <section className="category-subsection shop-catalogue">

@@ -1,7 +1,7 @@
 export const bmeContact = {
-  phone: "09064322414",
+  phone: "",
   whatsapp: "08160708140",
-  email: "exceptionalnumberedoasis@gmail.com",
+  email: "",
   address: "17 Omotayo Awoyemi Crescent, Sabo Oniba, Ojo, Lagos State, Nigeria",
 };
 

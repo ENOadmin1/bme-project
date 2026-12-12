@@ -16,6 +16,9 @@ function isExchangeRates(value: unknown): value is ExchangeRates {
 }
 
 function formatCurrency(amount: number, currency: string) {
+  if (currency === "NGN") {
+    return `₦${new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 }).format(amount)}`;
+  }
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
@@ -27,6 +30,7 @@ type PricingTableProps = {
   items?: PriceItem[];
   gridClassName?: string;
   showImagePlaceholders?: boolean;
+  allowCurrencySelection?: boolean;
   onAddToCart?: (productId: string, size?: string) => void;
   whatsappNumber?: string;
   actionLabel?: string;
@@ -38,6 +42,7 @@ export default function PricingTable({
   items = DEFAULT_MEMBERSHIP_PLANS,
   gridClassName = "",
   showImagePlaceholders = false,
+  allowCurrencySelection = true,
   onAddToCart,
   whatsappNumber,
   actionLabel,
@@ -79,6 +84,8 @@ export default function PricingTable({
   }
 
   useEffect(() => {
+    if (!allowCurrencySelection) return;
+
     let active = true;
 
     fetch("/api/exchange-rates")
@@ -107,7 +114,7 @@ export default function PricingTable({
     return () => {
       active = false;
     };
-  }, []);
+  }, [allowCurrencySelection]);
 
   const currencies = useMemo(() => {
     if (!rates) return ["NGN"];
@@ -122,19 +129,23 @@ export default function PricingTable({
 
   return (
     <>
-      <label className="currency-select">
-        Display currency
-        <select
-          value={currency}
-          onChange={(event) => setCurrency(event.target.value)}
-          disabled={!rates}
-        >
-          {currencies.map((code) => (
-            <option key={code} value={code}>{displayName(code)}</option>
-          ))}
-        </select>
-      </label>
-      <p className="currency-status">BME prices are set in NGN. Other currencies are estimates for display only.</p>
+      {allowCurrencySelection && (
+        <>
+          <label className="currency-select">
+            Display currency
+            <select
+              value={currency}
+              onChange={(event) => setCurrency(event.target.value)}
+              disabled={!rates}
+            >
+              {currencies.map((code) => (
+                <option key={code} value={code}>{displayName(code)}</option>
+              ))}
+            </select>
+          </label>
+          <p className="currency-status">BME prices are set in NGN. Other currencies are estimates for display only.</p>
+        </>
+      )}
       <div className={`pricing-grid ${gridClassName}`.trim()}>
         {items.map((item) => {
           const rate = rates?.[currency];
@@ -222,7 +233,7 @@ export default function PricingTable({
           {checkoutError} {checkoutNeedsSignIn && <a href="/login">Sign in</a>}
         </p>
       )}
-      {rateError && <p className="currency-status" role="status">Exchange rates are unavailable right now; prices are shown in NGN.</p>}
+      {allowCurrencySelection && rateError && <p className="currency-status" role="status">Exchange rates are unavailable right now; prices are shown in NGN.</p>}
     </>
   );
 }

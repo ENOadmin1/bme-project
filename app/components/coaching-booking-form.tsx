@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { getBmeWhatsAppUrl } from "../../lib/contact";
 import type { SiteCoachingService } from "../../lib/site-content";
 
 function formatNgn(amount: number) {
@@ -14,9 +15,11 @@ function formatNgn(amount: number) {
 export default function CoachingBookingForm({
   services,
   email,
+  whatsappNumber,
 }: {
   services: SiteCoachingService[];
   email: string;
+  whatsappNumber: string;
 }) {
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [packageIndex, setPackageIndex] = useState("0");
@@ -24,6 +27,7 @@ export default function CoachingBookingForm({
   const [requestUrl, setRequestUrl] = useState("");
   const selectedService = services.find((service) => service.id === serviceId);
   const selectedPackage = selectedService?.packages[Number(packageIndex)];
+  const contactEmail = email.trim();
 
   function createRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +36,7 @@ export default function CoachingBookingForm({
     const formData = new FormData(event.currentTarget);
     const fullName = `${String(formData.get("firstName") ?? "").trim()} ${String(formData.get("lastName") ?? "").trim()}`.trim();
     const phone = String(formData.get("phone") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
+    const attendeeEmail = String(formData.get("email") ?? "").trim();
     const preferredDate = String(formData.get("preferredDate") ?? "").trim() || "Flexible";
     const preferredTime = String(formData.get("preferredTime") ?? "").trim() || "Flexible";
     const goals = String(formData.get("goals") ?? "").trim() || "I’d like to discuss my goals with BME.";
@@ -40,7 +44,7 @@ export default function CoachingBookingForm({
       "Hello BME, I’d like to request a coaching booking.",
       `Name: ${fullName}`,
       `Phone: ${phone}`,
-      `Email: ${email}`,
+      `Email: ${attendeeEmail}`,
       `Service: ${selectedService.title}`,
       `Package: ${selectedPackage.name}`,
       `Delivery: ${deliveryMode}`,
@@ -54,7 +58,9 @@ export default function CoachingBookingForm({
       subject: `BME coaching enquiry from ${fullName}`,
       body: message,
     });
-    setRequestUrl(`mailto:${email}?${query.toString()}`);
+    setRequestUrl(contactEmail
+      ? `mailto:${contactEmail}?${query.toString()}`
+      : getBmeWhatsAppUrl(whatsappNumber, message));
   }
 
   if (services.length === 0) {
@@ -135,14 +141,19 @@ export default function CoachingBookingForm({
       )}
       <label className="coaching-booking-consent">
         <input type="checkbox" name="consent" required />
-        <span>I agree to send these details to BME by email for follow-up. This request does not confirm or reserve a booking.</span>
+        <span>
+          I agree to prepare these details for BME by {contactEmail ? "email" : "WhatsApp"} for follow-up.
+          This request does not confirm or reserve a booking.
+        </span>
       </label>
       <button className="button button-primary" type="submit">Prepare booking request <b aria-hidden="true">↗</b></button>
       {requestUrl && (
         <p className="coaching-booking-result" role="status">
-          Your email request is ready. BME will confirm availability, coach assignment, and final price.
+          Your {contactEmail ? "email" : "WhatsApp"} request is ready. BME will confirm availability, coach assignment, and final price.
           {" "}
-          <a href={requestUrl}>Open email draft ↗</a>
+          <a href={requestUrl} target={contactEmail ? undefined : "_blank"} rel={contactEmail ? undefined : "noopener noreferrer"}>
+            Open {contactEmail ? "email draft" : "WhatsApp message"} ↗
+          </a>
         </p>
       )}
     </form>
