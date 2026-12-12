@@ -120,6 +120,7 @@ export default async function AccountPage(props: AccountPageProps) {
   const missingAttendanceWorkoutColumn = (
     attendanceError?.code === "42703" || attendanceError?.code === "PGRST204"
   ) && /\bworkout_type\b/i.test(attendanceError.message);
+  let attendanceLoadError = attendanceError;
   let attendanceRows: Array<{
     id: string;
     checked_in_at: string;
@@ -132,14 +133,13 @@ export default async function AccountPage(props: AccountPageProps) {
       .eq("member_id", user.id)
       .order("checked_in_at", { ascending: false })
       .limit(10);
-    if (fallbackAttendance.error) {
-      throw new Error(`Unable to load your attendance history: ${fallbackAttendance.error.message}`);
-    }
+    attendanceLoadError = fallbackAttendance.error;
     attendanceRows = fallbackAttendance.data ?? [];
   }
   const missingPaymentStatusColumn = (
     paymentsError?.code === "42703" || paymentsError?.code === "PGRST204"
   ) && /\bpayment_status\b/i.test(paymentsError.message);
+  let paymentLoadError = paymentsError;
   let paymentRows: Array<{
     id: string;
     plan_name: string;
@@ -156,9 +156,7 @@ export default async function AccountPage(props: AccountPageProps) {
       .eq("member_id", user.id)
       .order("received_at", { ascending: false })
       .limit(10);
-    if (fallbackPayments.error) {
-      throw new Error(`Unable to load your BME payment history: ${fallbackPayments.error.message}`);
-    }
+    paymentLoadError = fallbackPayments.error;
     paymentRows = fallbackPayments.data ?? [];
   }
   const missingMembershipTables = [membershipError, paymentsError, attendanceError].some(
@@ -168,29 +166,32 @@ export default async function AccountPage(props: AccountPageProps) {
     ["training profile", profileError],
     ["workout history", workoutError],
     ["membership pass", membershipError],
-    ["payment history", paymentsError],
-    ["attendance history", attendanceError],
+    ["payment history", paymentLoadError],
+    ["attendance history", attendanceLoadError],
   ] as const;
-  const queryError = queryErrors.find(([, error]) =>
-    error
-    && error.code !== "42P01"
-    && error.code !== "PGRST205"
-    && !(error === attendanceError && missingAttendanceWorkoutColumn)
-    && !(error === paymentsError && missingPaymentStatusColumn)
-    && !(error === profileError && missingProfilePhoneColumn),
-  );
-  if (queryError?.[1]) {
-    const [resource, error] = queryError;
-    throw new Error(`Unable to load your BME ${resource} (${error.code}): ${error.message}`);
-  }
-  const membershipOrigin = membership ? await getRequestOrigin() : null;
-  const membershipSiteIsLocal = membershipOrigin ? isLocalSiteOrigin(membershipOrigin) : false;
-  const membershipQr = membership && membershipOrigin
-    ? await createQrCodeDataUrl(
-      `${membershipOrigin}/admin/members/check-in?token=${membership.qr_token}`,
-      240,
+  const unavailableResources = queryErrors
+    .filter(([, error]) =>
+      error
+      && error.code !== "42P01"
+      && error.code !== "PGRST205"
+      && !(error === profileError && missingProfilePhoneColumn),
     )
-    : null;
+    .map(([resource]) => resource);
+  let membershipOrigin: string | null = null;
+  let membershipQr: string | null = null;
+  let membershipQrUnavailable = false;
+  if (membership) {
+    try {
+      membershipOrigin = await getRequestOrigin();
+      membershipQr = await createQrCodeDataUrl(
+        `${membershipOrigin}/admin/members/check-in?token=${membership.qr_token}`,
+        240,
+      );
+    } catch {
+      membershipQrUnavailable = true;
+    }
+  }
+  const membershipSiteIsLocal = membershipOrigin ? isLocalSiteOrigin(membershipOrigin) : false;
   const membershipStatus = membership
     ? getMembershipStatus(membership.status, membership.starts_at, membership.expires_at)
     : "inactive";
@@ -218,6 +219,11 @@ export default async function AccountPage(props: AccountPageProps) {
         <p className="account-intro">Your membership, training profile, and workout tools—together in one private space.</p>
 
         {searchParams.error === "admin" && <p className="account-notice account-notice-error" role="alert">Your account does not have admin access yet. Ask the Supabase project owner to run the one-time role grant in <code>supabase/grant-admin-role.sql</code> for your sign-in email, then sign out and back in so the updated role reaches your session.</p>}
+        {unavailableResources.length > 0 && (
+          <p className="account-notice account-notice-error" role="alert">
+            Some account information could not be loaded: {unavailableResources.join(", ")}. Refresh the page; if the problem continues, contact BME staff. Other account sections may still be available.
+          </p>
+        )}
         {(searchParams.profile === "setup" || missingProfileTable) && (
           <p className="account-notice" role="status">The training profile needs its private Supabase table. Run <code>supabase/member-profiles.sql</code> in your Supabase SQL Editor, then save your profile.</p>
         )}
@@ -247,7 +253,7 @@ export default async function AccountPage(props: AccountPageProps) {
           <a href="#attendance"><span>04</span><strong>Attendance &amp; payments</strong><small>Your visits and membership payments</small></a>
         </nav>
 
-        {membership && membershipQr && (
+        {membership && (
           <section className="account-panel member-pass printable-member-pass" id="membership">
             <div className="member-pass-copy">
               <div className="member-pass-brand"><BmeLogo /></div>
@@ -261,11 +267,18 @@ export default async function AccountPage(props: AccountPageProps) {
               {membership.expires_at && <p><strong>Valid until:</strong> {formatClassDate(membership.expires_at)}</p>}
               {remainingValidityDays !== null && <p><strong>Validity remaining:</strong> {remainingValidityDays} {remainingValidityDays === 1 ? "day" : "days"} (including today)</p>}
               <p className="member-form-note">Show this QR code to BME staff. Only signed-in staff can view your membership details or record attendance.</p>
+              {membershipQrUnavailable && (
+                <p className="account-notice account-notice-error" role="alert">
+                  Your membership number is available, but the QR code could not be generated. Ask BME staff to look up your membership manually.
+                </p>
+              )}
               {membershipSiteIsLocal
                 ? <p className="member-pass-print-warning">Printing is enabled after BME is deployed on its public HTTPS address. The current QR only works on this computer.</p>
-                : <PrintButton label="Print membership pass" />}
+                : membershipQr && <PrintButton label="Print membership pass" />}
             </div>
-            <img className="member-pass-qr" src={membershipQr} alt={`Private check-in QR code for membership ${membership.member_number}`} />
+            {membershipQr && (
+              <img className="member-pass-qr" src={membershipQr} alt={`Private check-in QR code for membership ${membership.member_number}`} />
+            )}
           </section>
         )}
         {!membership && (
@@ -274,23 +287,27 @@ export default async function AccountPage(props: AccountPageProps) {
               <div className="member-pass-brand"><BmeLogo /></div>
               <span className="member-pass-chip" aria-hidden="true" />
               <p className="eyebrow"><span /> Membership status</p>
-              <h2>Membership pass</h2>
-              <p className="member-pass-status"><strong>Status</strong><span className="membership-status membership-status-pending">{missingMembershipTables ? "Not set up" : "Pending assignment"}</span></p>
+              <h2>{membershipError && !missingMembershipTables ? "Membership pass unavailable" : "Membership pass"}</h2>
+              <p className="member-pass-status"><strong>Status</strong><span className="membership-status membership-status-pending">{missingMembershipTables ? "Not set up" : membershipError ? "Unavailable" : "Pending assignment"}</span></p>
               <p className="member-form-note">
                 {missingMembershipTables
                   ? "BME needs to set up the membership tables before a status can be shown. Run supabase/member-memberships.sql in the Supabase SQL Editor."
-                  : "Your account does not have a membership pass yet. Ask a BME administrator to review it in Member Management."}
+                  : membershipError
+                    ? "Your membership details are temporarily unavailable. Refresh the page or ask BME staff to verify your membership."
+                    : "Your account does not have a membership pass yet. Ask a BME administrator to review it in Member Management."}
               </p>
             </div>
           </section>
         )}
 
         <div className="account-tools">
-          <MemberProfileEditor
-            memberName={displayName}
-            profile={memberProfile}
-            startEditing={searchParams.profile === "invalid"}
-          />
+          {!profileError && (
+            <MemberProfileEditor
+              memberName={displayName}
+              profile={memberProfile}
+              startEditing={searchParams.profile === "invalid"}
+            />
+          )}
 
           <WorkoutTracker />
         </div>
@@ -302,7 +319,9 @@ export default async function AccountPage(props: AccountPageProps) {
             <h3>Recent gym check-ins</h3>
             {missingAttendanceTable
               ? <p>Attendance history is not set up yet. BME needs to run <code>supabase/member-memberships.sql</code>.</p>
-              : attendanceRows.length === 0
+              : attendanceLoadError
+                ? <p>Attendance history is temporarily unavailable. Refresh the page or contact BME staff.</p>
+                : attendanceRows.length === 0
                 ? <p>No check-ins recorded yet. Once BME confirms your membership is active, show your QR pass to staff. Your recorded visits will appear here.</p>
                 : attendanceRows.map((visit) => (
                   <p key={visit.id}>
@@ -313,7 +332,9 @@ export default async function AccountPage(props: AccountPageProps) {
           </div>
           <div className="member-attendance-history">
             <h3>Membership payments</h3>
-            {paymentRows.length === 0 && <p className="member-form-note">Verified online payments and payments recorded by BME staff will appear here.</p>}
+            {paymentLoadError && !missingMembershipTables
+              ? <p>Payment history is temporarily unavailable. Refresh the page or contact BME staff.</p>
+              : paymentRows.length === 0 && <p className="member-form-note">Verified online payments and payments recorded by BME staff will appear here.</p>}
             {paymentRows.map((payment) => (
               <article className="member-list-item" key={payment.id}>
                 <div>
@@ -331,8 +352,10 @@ export default async function AccountPage(props: AccountPageProps) {
         <section className="account-panel account-list-panel">
           <p className="eyebrow"><span /> Workout history</p>
           <h2>Your recent workouts</h2>
-          {!missingWorkoutTable && (!workouts || workouts.length === 0) && <p className="member-form-note">Workouts you track will appear here. Your workout data is private to your account.</p>}
-          {workouts?.map((workout) => (
+          {workoutError && !missingWorkoutTable
+            ? <p>Workout history is temporarily unavailable. Refresh the page or contact BME staff.</p>
+            : !missingWorkoutTable && (!workouts || workouts.length === 0) && <p className="member-form-note">Workouts you track will appear here. Your workout data is private to your account.</p>}
+          {!workoutError && workouts?.map((workout) => (
             <article className="member-list-item" key={workout.id}>
               <div>
                 <strong>{workout.activity}</strong>
