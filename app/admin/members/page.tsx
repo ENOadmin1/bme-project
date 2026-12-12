@@ -32,7 +32,7 @@ function formatDate(value: string | null) {
 }
 
 export default async function AdminMembersPage(props: AdminMembersPageProps) {
-  const searchParams = await props.searchParams;
+  const searchParams = (await props.searchParams) ?? {};
   const { supabase, user } = await requireShopAdmin();
   const [
     { data: memberships, error: membershipsError },

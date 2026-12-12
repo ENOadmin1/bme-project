@@ -28,7 +28,7 @@ function formatDate(value: string) {
 }
 
 export default async function MemberPassPage(props: MemberPassPageProps) {
-  const searchParams = await props.searchParams;
+  const searchParams = (await props.searchParams) ?? {};
   const memberId = searchParams.member_id ?? "";
   const { supabase, user } = await requireShopAdmin({
     nextPath: `/admin/members/pass?member_id=${encodeURIComponent(memberId)}`,

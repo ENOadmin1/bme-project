@@ -18,7 +18,7 @@ type AdminShopPageProps = {
 };
 
 export default async function AdminShopPage(props: AdminShopPageProps) {
-  const searchParams = await props.searchParams;
+  const searchParams = (await props.searchParams) ?? {};
   const { supabase, user } = await requireShopAdmin();
   const { data, error } = await supabase
     .from("shop_products")

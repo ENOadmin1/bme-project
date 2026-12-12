@@ -19,7 +19,7 @@ type SiteContentPageProps = {
 };
 
 export default async function SiteContentPage(props: SiteContentPageProps) {
-  const searchParams = await props.searchParams;
+  const searchParams = (await props.searchParams) ?? {};
   const { supabase, user } = await requireShopAdmin();
   const { data, error } = await supabase
     .from("site_content")

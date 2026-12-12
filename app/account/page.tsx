@@ -62,7 +62,7 @@ function getRouteSvgPath(value: unknown) {
 }
 
 export default async function AccountPage(props: AccountPageProps) {
-  const searchParams = await props.searchParams;
+  const searchParams = (await props.searchParams) ?? {};
   if (!getSupabaseConfig()) {
     redirect("/login?error=configuration");
   }
