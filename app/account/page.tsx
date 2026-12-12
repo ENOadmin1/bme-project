@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import QRCode from "qrcode";
 import { signOut } from "../actions/auth";
 import BmeLogo from "../components/bme-logo";
 import PrintButton from "../components/print-button";
@@ -10,6 +9,7 @@ import WorkoutTracker from "../components/workout-tracker";
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { getMiddlewareAuthUser } from "../../lib/supabase/auth-context";
 import { getRequestOrigin, isLocalSiteOrigin } from "../../lib/request-origin";
+import { createQrCodeDataUrl } from "../../lib/qr-code";
 import { getLagosDate, getMembershipStatus, getRemainingValidityDays } from "../../lib/membership-dates";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
@@ -186,9 +186,9 @@ export default async function AccountPage(props: AccountPageProps) {
   const membershipOrigin = membership ? await getRequestOrigin() : null;
   const membershipSiteIsLocal = membershipOrigin ? isLocalSiteOrigin(membershipOrigin) : false;
   const membershipQr = membership && membershipOrigin
-    ? await QRCode.toDataURL(
+    ? await createQrCodeDataUrl(
       `${membershipOrigin}/admin/members/check-in?token=${membership.qr_token}`,
-      { errorCorrectionLevel: "H", margin: 1, width: 240 },
+      240,
     )
     : null;
   const membershipStatus = membership

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import QRCode from "qrcode";
 import BmeLogo from "../../../components/bme-logo";
 import PrintButton from "../../../components/print-button";
 import { getRequestOrigin, isLocalSiteOrigin } from "../../../../lib/request-origin";
+import { createQrCodeDataUrl } from "../../../../lib/qr-code";
 import { getMembershipStatus, getRemainingValidityDays } from "../../../../lib/membership-dates";
 import { requireShopAdmin } from "../../../../lib/supabase/admin";
 
@@ -49,9 +49,9 @@ export default async function MemberPassPage(props: MemberPassPageProps) {
   const siteOrigin = membership ? await getRequestOrigin() : null;
   const isLocalOrigin = siteOrigin ? isLocalSiteOrigin(siteOrigin) : false;
   const qrCode = membership && siteOrigin
-    ? await QRCode.toDataURL(
+    ? await createQrCodeDataUrl(
       `${siteOrigin}/admin/members/check-in?token=${membership.qr_token}`,
-      { errorCorrectionLevel: "H", margin: 1, width: 400 },
+      400,
     )
     : null;
   const membershipStatus = membership
