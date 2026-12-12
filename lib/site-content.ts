@@ -159,7 +159,7 @@ export type SiteContent = {
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   settings: {
-    tagline: "Move well. Feel well. Live well.",
+    tagline: "Body, Mind and Energy for human wholeness.",
     phone: "09064322414",
     whatsapp: "08160708140",
     email: "exceptionalnumberedoasis@gmail.com",
@@ -167,15 +167,15 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   home: {
     hero: {
-      eyebrow: "BME Fitness",
-      title: "Stronger body.",
-      accent: "Clearer mind.\nBetter you.",
-      lead: "Your fitness journey starts here.",
+      eyebrow: "Body · Mind · Energy",
+      title: "A strong, flexible body.",
+      accent: "A clear mind.\nVibrant energy.",
+      lead: "Practical fitness, wellness, learning and conscious living for everyday life.",
       supportingCopy: [
-        "Transform your body, build confidence, and discover how far you can truly push yourself at BME Fitness.",
-        "It doesn’t matter whether your goal is to lose weight, build muscle, improve your strength, increase endurance, or live a healthier, more active lifestyle—we’re here to help you make it happen.",
-        "From energising group workouts and strength training to personalised one-on-one coaching, we create an environment where every fitness level is welcome. We can move at your pace together.",
-        "This isn’t only about exercising. It’s about becoming a stronger, healthier, more confident version of yourself.",
+        "BME explores the connection between body, mind and energy through practical movement, awareness, education and everyday wellbeing.",
+        "Visit the physical fitness centre in Ojo to ask about current classes, membership, coaching and products.",
+        "Explore yoga, learning, media, community and digital programmes as they become available. BME is growing beyond one gym and welcomes people wherever they are.",
+        "Availability, schedules, prices and formats vary. Contact BME to confirm what is currently offered and choose a suitable next step.",
       ],
       imageUrl: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85",
       primaryLabel: "Explore BME",
@@ -191,7 +191,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       items: [
         { number: "01", title: "Aerobics", text: "A group cardio workout with repeated movements to build stamina and get your heart moving. Choose a comfortable pace; ask BME about class format and current availability.", link: "Explore aerobics", href: "/fitness" },
         { number: "02", title: "Strength training", text: "Practise resistance exercises to build practical strength and confidence. Beginners can ask staff for help choosing a suitable starting point and checking their form.", link: "Explore strength training", href: "/fitness" },
-        { number: "03", title: "Yoga and mobility", text: "Use mindful movement, balance, flexibility and breathing to support mobility and recovery. Ask BME which group or beginner-friendly options are currently available.", link: "Explore yoga and mobility", href: "/fitness" },
+        { number: "03", title: "Yoga and mobility", text: "Use mindful movement, balance, flexibility and breathing to support mobility and recovery. Ask BME about current group options and mat availability; view BME mat designs in Wellness.", link: "Explore yoga and mobility", href: "/wellness#yoga-mat-designs" },
         { number: "04", title: "Personal coaching", text: "Get one-to-one guidance around your fitness goals and training routine. Coaching is enquiry-based; confirm the coach, schedule, availability and price with BME.", link: "Ask about coaching", href: "/coach" },
       ],
     },
@@ -297,7 +297,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     media: {
       eyebrow: "BME media",
       title: "Ideas worth sharing.",
-      lead: "BME Media is the wider publishing vision: conversations, movement demonstrations, educational videos, audio, articles, and community stories. Official channels and a publishing schedule will be added as they are confirmed.",
+      lead: "BME Media is planned to bring together BME Talks, articles, podcasts, workout and yoga demonstrations, guided meditation, breathing exercises, interviews and reflections. Topics include the body, mind, energy, awareness, discipline, fear, freedom and human wholeness. Published items, official channels and schedules will be added as they are confirmed.",
       imageUrl: "",
     },
     community: {
@@ -327,7 +327,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     shop: {
       eyebrow: "The BME shop",
       title: "BME essentials.",
-      lead: "Explore BME training wear and proposed 2027 apparel prices, alongside the wider catalogue of products planned for the future. Select a size where offered, then message the team to confirm the final price, colour, stock, delivery, and payment details before ordering.",
+      lead: "Browse the products currently listed, including BME apparel and supplements. The wider BME range may grow to include training wear, accessories, supplements and wellness drinks; products appear only when stock and details are confirmed. Message the team to confirm price, size, colour, stock, delivery and payment before ordering.",
       imageUrl: "",
     },
   },
@@ -340,12 +340,18 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { title: "Aerobics, HIIT, and cardio", description: "Group movement and cardio can offer a structured way to practise stamina at a pace that suits you. Check the current class timetable, format, and booking requirements with BME.", status: "Enquire" },
       { title: "Dance, circuit training, and boot camps", description: "Ask about group sessions that combine movement, strength, and conditioning. The activities, intensity, equipment, schedule, and availability should be confirmed before attending.", status: "Enquire" },
       { title: "Mobility, flexibility, and endurance", description: "Explore movement options that focus on range of motion, core conditioning, and steady progress. Contact BME to discuss suitable formats and what is currently offered.", status: "Enquire" },
+      { title: "Workout plans by body area", description: "Planned programmes will cover chest, back, shoulders, arms, legs, glutes, core and full-body training. Individual routines, exercise demonstrations, sets, repetitions, rest periods, technique guidance and modifications will be published when ready.", status: "Future Development" },
+      { title: "Training goals, levels, and formats", description: "Future plans may support strength, muscle building, weight management, bodyweight and home training for beginner, intermediate and advanced levels. Possible formats include functional training, circuits, calisthenics, dance fitness, endurance and recovery work.", status: "Future Development" },
+      { title: "Fitness challenges and training resources", description: "Planned resources include 7-, 14-, 21- and 30-day challenges, exercise demonstrations, workout schedules, warm-ups, cool-downs, recovery guides and training tips. Dates, materials and participation details are not yet published.", status: "Future Development" },
     ],
     wellnessActivities: [
-      { title: "Yoga and mobility", description: "Use mindful movement, balance, flexibility, and breathing to explore a steadier movement practice. Ask BME about class levels, current schedule, instructor, and what to bring.", status: "Available Now" },
+      { title: "Yoga and mobility", description: "Use mindful movement, balance, flexibility, and breathing to explore a steadier movement practice. Ask BME about class levels, current schedule, instructor, and what to bring; see BME yoga mat design concepts below.", status: "Available Now" },
       { title: "Breathwork and meditation", description: "BME’s wellness catalogue includes guided relaxation, mindfulness, and meditation as areas to explore. Contact the team to confirm whether a session is currently available and how it is delivered.", status: "Enquire" },
       { title: "Conscious living and healthy habits", description: "Ask about reflective conversations on self-awareness, personal discipline, lifestyle habits, and everyday wellbeing. Session format, availability, and price are confirmed directly with BME.", status: "Enquire" },
       { title: "Sleep, stress, and recovery education", description: "Explore general learning about rest, recovery, and stress-management habits. This is educational content, not a medical assessment or substitute for professional care.", status: "Enquire" },
+      { title: "Yoga styles and themed practices", description: "Future class and learning topics may include beginner, Hatha, Power, Vinyasa and restorative yoga, plus morning, evening, flexibility, strength, stress-management and recovery practices. Confirm specific instructors and sessions with BME.", status: "Future Development" },
+      { title: "Meditation and breathwork practices", description: "Planned topics include guided and silent meditation, mindfulness, breath and body awareness, diaphragmatic and relaxation breathing, and breath-led movement. Availability and guidance will be confirmed before a session is offered.", status: "Future Development" },
+      { title: "Wellness programmes and daily routines", description: "Proposed programmes include a wellness reset, meditation and yoga challenges, conscious-living practices, morning routines, stress-management education and digital-detox guidance. Programme schedules are not yet available.", status: "Future Development" },
     ],
     coachingRoles: [
       { id: "boxing", number: "01", label: "BOXING", title: "Boxing coach", description: "Ask about boxing fundamentals, fitness boxing, and conditioning suited to your experience. BME will confirm whether a coach is available and explain the session format before you book.", status: "Enquire", focus: "Technique, footwork, fitness, and safe progressions.", message: "Hello BME, I’m interested in boxing coaching. Please confirm whether a coach is available, the session format, schedule, and price." },
@@ -353,6 +359,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { id: "yoga", number: "03", label: "YOGA", title: "Yoga and mobility coach", description: "Ask about yoga and mindful movement to explore mobility, balance, and a steady movement practice. BME can confirm the instructor, class level, format, and availability.", status: "Enquire", focus: "Yoga, mobility, balance, and breath-led movement.", message: "Hello BME, I’m interested in yoga and mobility coaching. Please confirm whether a coach is available, the session format, schedule, and price." },
       { id: "mind", number: "04", label: "MIND", title: "Mind and habits coach", description: "Explore mindfulness, conscious living, discipline, and habit development as educational coaching topics. BME will confirm the facilitator, format, availability, and scope before you book.", status: "Enquire", focus: "Mindfulness, personal development, and practical habits.", message: "Hello BME, I’m interested in mind and habits coaching. Please confirm the facilitator, session format, availability, and price." },
       { id: "lifestyle", number: "05", label: "LIFESTYLE", title: "Lifestyle and wellness coach", description: "Discuss lifestyle planning, daily routines, accountability, and general wellness guidance. BME will confirm the coach, programme details, and availability before a booking is agreed.", status: "Enquire", focus: "Lifestyle assessment, routine planning, and accountability.", message: "Hello BME, I’m interested in lifestyle coaching. Please confirm the coach, programme format, availability, and price." },
+      { id: "breathwork", number: "06", label: "BREATHWORK", title: "Breathwork and meditation facilitator", description: "Ask about educational or guided breath awareness and meditation sessions. BME will confirm the facilitator, practice, suitability, format and availability before any session is agreed.", status: "Enquire", focus: "Breath awareness, meditation and relaxation practices.", message: "Hello BME, I’m interested in breathwork or meditation. Please confirm the facilitator, format, availability and price." },
+      { id: "movement", number: "07", label: "MOVEMENT", title: "Movement and flexibility coach", description: "Discuss mobility, flexibility, balance and posture-focused movement. BME will confirm the coach, session scope, adaptations and availability before you book.", status: "Enquire", focus: "Mobility, flexibility, balance and movement practice.", message: "Hello BME, I’m interested in movement or flexibility coaching. Please confirm the coach, format, availability and price." },
     ],
     coachingServices: [
       {
@@ -442,12 +450,14 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       },
     ],
     educationSubjects: [
-      { title: "BME 101: Body, Mind, and Energy", description: "A proposed introduction to the BME framework and the ways its fitness, wellness, learning, and lifestyle ideas connect. Course format and learning outcomes will be shared when confirmed.", status: "Enquire" },
-      { title: "The science of human wholeness", description: "Explore how BME brings physical wellbeing, awareness, and everyday habits together. The final course will distinguish educational perspectives from clinical or scientific advice.", status: "Enquire" },
+      { title: "BME 101: Body, Mind, and Energy", description: "A proposed introduction to the BME framework: the human body, mind and energy; how they relate; physical and mental awareness; human experience; and living the BME philosophy. Course format and learning outcomes will be shared when confirmed.", status: "Enquire" },
+      { title: "The science of human wholeness", description: "Explore how BME brings physical wellbeing, awareness, and everyday habits together. Educational discussion will distinguish established scientific findings from philosophical interpretation and traditional practice; it is not clinical advice.", status: "Enquire" },
       { title: "Self-awareness and discipline", description: "Planned learning on reflection, personal discipline, clarity, and how habits shape everyday choices. Course materials and delivery details are not yet published.", status: "Enquire" },
       { title: "Breath and the body", description: "An educational introduction to breath and movement, with practical context and appropriate guidance. Any session format and facilitator will be confirmed before enrolment.", status: "Enquire" },
       { title: "Subtle-energy concepts", description: "Topics such as prana, kundalini, bandhas, and mudras may be explored as educational and cultural concepts, not as medical treatments or established clinical guidance.", status: "Future Development" },
       { title: "Meditation and conscious living", description: "Proposed material on attention, reflection, and practical approaches to conscious living. Content, format, and availability will be announced when ready.", status: "Enquire" },
+      { title: "Personal development courses", description: "Planned subjects include understanding fear, self-doubt, ego, mental clarity, the psychology of habits, self-observation, simplicity and personal freedom. Course materials and enrolment are not yet available.", status: "Future Development" },
+      { title: "Digital learning resources", description: "The longer-term learning catalogue may include e-books, PDFs, audio and video lessons, quizzes, assessments and certificates where appropriate. Resources will be listed when they are ready to access.", status: "Future Development" },
     ],
     onlineProgrammes: [
       { title: "7-Day Fitness Starter", description: "A planned first-week introduction to movement and routine building. Before enrolment, BME will confirm the daily schedule, session length, equipment needs, difficulty level, and available modifications.", status: "Future Development" },
@@ -458,6 +468,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { title: "Home and beginner workouts", description: "Planned routines for people who want to move at home or are building confidence with exercise. Any programme will explain its level, equipment needs, modifications, and safe starting guidance.", status: "Enquire" },
       { title: "Online yoga and guided wellbeing", description: "The future digital catalogue may include recorded or live yoga, flexibility, meditation, and breathwork. Session length, instructor, access, and availability will be announced when confirmed.", status: "Future Development" },
       { title: "Guides, trackers, and workbooks", description: "Downloadable learning resources are planned to support workout planning, reflection, habit tracking, and continued learning. Titles and access details will be shared when materials are ready.", status: "Enquire" },
+      { title: "14-Day Meditation Programme", description: "A proposed guided introduction to meditation and attention practices. Daily activities, audio or video format, time commitment and access details will be published before enrolment.", status: "Future Development" },
+      { title: "21-Day Conscious Living Programme", description: "A planned programme for exploring self-awareness, habits, discipline and everyday routines. The curriculum, support and schedule are still to be confirmed.", status: "Future Development" },
+      { title: "30-Day Yoga and Wellness Challenge", description: "A future guided challenge that may combine yoga, mobility, recovery and reflection. BME will publish the instructor, daily plan, modifications and participation details before launch.", status: "Future Development" },
     ],
     communityEvents: [
       { title: "Fitness accountability and group challenges", description: "Planned ways for people to encourage one another, share progress, and take part in group movement. Participation format, dates, eligibility, and any fees will be announced before sign-up.", status: "Enquire" },
@@ -467,12 +480,17 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { title: "BME Wellness Day", description: "A proposed gathering for wellness learning, movement, and connection. BME will publish confirmed activities, venue, date, and participation details before inviting registrations.", status: "Future Development" },
       { title: "Seminars, meditation, and retreats", description: "Workshops, gatherings, and retreats are ideas in development, not scheduled events. Confirmed formats, facilitators, dates, locations, and costs will be published before booking.", status: "Future Development" },
       { title: "Online member community", description: "A future digital space for member connection and accountability is part of BME’s long-term vision. No private online community or member forum is currently open.", status: "Future Development" },
+      { title: "Member milestones and testimonials", description: "Member achievements, fitness milestones and testimonials may be featured with the member’s permission. These community features are not yet available in a self-service profile.", status: "Future Development" },
+      { title: "Member benefits and exclusive resources", description: "Member discounts, exclusive learning, special event access and loyalty rewards are ideas for future membership benefits; none should be assumed until BME publishes the terms.", status: "Future Development" },
+      { title: "BME Annual Gathering", description: "A proposed annual community event. The date, location, programme, registration process and any costs will be announced if the event is confirmed.", status: "Future Development" },
     ],
     corporateServices: [
       { title: "Workplace fitness and yoga", description: "Discuss possible movement sessions for your workplace, including group size, format, venue, and timing. BME will confirm whether the service is available and prepare a scope before any booking.", status: "Enquire" },
       { title: "Employee wellness programmes and challenges", description: "Explore ideas for group activities that support movement and participation at work. Goals, duration, delivery format, and employee involvement are agreed with the organisation.", status: "Enquire" },
       { title: "Wellness seminars and workshops", description: "Ask about educational sessions for teams or institutions. Proposed topics, facilitator, audience, length, venue, and fee require confirmation before an engagement is agreed.", status: "Enquire" },
       { title: "Partnerships with organisations", description: "BME welcomes enquiries from schools, universities, hotels, estates, NGOs, and other organisations. Share your audience and goals to begin a conversation about a suitable proposal.", status: "Enquire" },
+      { title: "One-time, weekly, monthly, and annual packages", description: "Organisations can enquire about a single event, recurring weekly sessions, monthly programmes or an annual wellness partnership. Scope, dates, staffing and quotations are confirmed directly with BME.", status: "Enquire" },
+      { title: "Corporate proposal and quotation enquiries", description: "When contacting BME, include your organisation, contact person, email, phone, requested service, preferred dates and any requirements. A self-service proposal form is not currently available.", status: "Enquire" },
     ],
   },
 };

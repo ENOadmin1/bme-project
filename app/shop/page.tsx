@@ -30,7 +30,7 @@ const shopEnquiryAreas = [
   },
   {
     title: "Fitness accessories",
-    description: "Shakers, reusable bottles, towels, resistance bands, yoga mats, skipping ropes, and training accessories.",
+    description: "Shakers, reusable bottles, towels, resistance bands, BME yoga mat designs, skipping ropes, and training accessories. Ask BME to confirm current stock, sizes, and prices.",
   },
   {
     title: "BME wears",

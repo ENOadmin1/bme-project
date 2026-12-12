@@ -542,6 +542,11 @@ nav a:hover::after { right: 0; }
 .apparel-image-card:hover { border-color: var(--orange); transform: translateY(-3px); }
 .apparel-image-card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--surface-raised); }
 .apparel-image-card figcaption { padding: 10px 12px; color: var(--muted); font-size: 12px; }
+.yoga-mat-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 28px; }
+.yoga-mat-card { min-width: 0; margin: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.yoga-mat-card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--surface-raised); }
+.yoga-mat-card figcaption { padding: 10px 12px; color: var(--muted); font-size: 12px; }
+.yoga-mat-enquiry { margin-top: 22px; }
 .category-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 42px; padding: 24px; background: var(--surface-raised); }
 .category-cta p { margin: 0; color: var(--muted); line-height: 1.6; }
 .contact-page-details { margin-top: 44px; font-size: 18px; }
