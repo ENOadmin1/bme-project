@@ -1,8 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
+
+const pendingOtpEmailCookie = "bme-pending-otp-email";
 
 function getSafeNextPath(value: string) {
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
@@ -19,33 +22,94 @@ function getSafeNextPath(value: string) {
   }
 }
 
-export async function signIn(formData: FormData) {
+async function rememberPendingOtpEmail(email: string) {
+  const cookieStore = await cookies();
+  cookieStore.set(pendingOtpEmailCookie, email, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/verify-code",
+    maxAge: 60 * 60,
+  });
+}
+
+export async function requestSignInCode(formData: FormData) {
   if (!getSupabaseConfig()) {
     redirect("/login?error=configuration");
   }
 
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const nextPath = getSafeNextPath(String(formData.get("next") ?? ""));
-  if (!email || !password) {
+  if (!email) {
     redirect(`/login?error=invalid&next=${encodeURIComponent(nextPath)}`);
   }
 
   const supabase = await createSupabaseServerClient({ writable: true });
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false },
+  });
 
   if (error) {
-    console.error("Supabase sign-in failed", {
+    console.error("Supabase email OTP request failed", {
       code: error.code,
       status: error.status,
       message: error.message,
     });
-    if (error.code === "email_not_confirmed") {
-      redirect(`/login?error=unconfirmed&next=${encodeURIComponent(nextPath)}`);
-    }
-    redirect(`/login?error=credentials&next=${encodeURIComponent(nextPath)}`);
+    redirect(`/login?error=code&next=${encodeURIComponent(nextPath)}`);
   }
 
+  await rememberPendingOtpEmail(email);
+  redirect(`/verify-code?flow=login&next=${encodeURIComponent(nextPath)}`);
+}
+
+export async function verifyEmailCode(formData: FormData) {
+  if (!getSupabaseConfig()) {
+    redirect("/verify-code?error=configuration");
+  }
+
+  const flow = String(formData.get("flow") ?? "");
+  if (flow !== "login" && flow !== "signup") {
+    redirect("/login");
+  }
+  const nextPath = flow === "login"
+    ? getSafeNextPath(String(formData.get("next") ?? ""))
+    : "/account";
+
+  const cookieStore = await cookies();
+  const email = cookieStore.get(pendingOtpEmailCookie)?.value;
+  if (!email) {
+    redirect(`/login?error=code-expired&next=${encodeURIComponent(nextPath)}`);
+  }
+
+  const token = String(formData.get("token") ?? "").trim();
+  if (!/^\d{6}$/.test(token)) {
+    redirect(`/verify-code?flow=${flow}&error=invalid&next=${encodeURIComponent(nextPath)}`);
+  }
+
+  const supabase = await createSupabaseServerClient({ writable: true });
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: "email",
+  });
+
+  if (error) {
+    console.error("Supabase email OTP verification failed", {
+      code: error.code,
+      status: error.status,
+      message: error.message,
+    });
+    redirect(`/verify-code?flow=${flow}&error=invalid&next=${encodeURIComponent(nextPath)}`);
+  }
+
+  cookieStore.set(pendingOtpEmailCookie, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/verify-code",
+    maxAge: 0,
+  });
   redirect(nextPath);
 }
 
@@ -54,7 +118,7 @@ export async function requestPasswordReset(formData: FormData) {
     redirect("/forgot-password?error=configuration");
   }
 
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) {
     redirect("/forgot-password?error=invalid");
   }
@@ -120,40 +184,32 @@ export async function signUp(formData: FormData) {
   const firstName = String(formData.get("firstName") ?? "").trim();
   const lastName = String(formData.get("lastName") ?? "").trim();
   const fullName = `${firstName} ${lastName}`.trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
-  if (!firstName || !lastName || firstName.length > 40 || lastName.length > 40 || !email || !password) {
+  if (!firstName || !lastName || firstName.length > 40 || lastName.length > 40 || !email) {
     redirect("/sign-up?error=invalid");
-  }
-  if (password.length < 8) {
-    redirect("/sign-up?error=password");
   }
 
   const supabase = await createSupabaseServerClient({ writable: true });
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const { data, error } = await supabase.auth.signUp({
+  const { error } = await supabase.auth.signInWithOtp({
     email,
-    password,
     options: {
+      shouldCreateUser: true,
       data: { first_name: firstName, last_name: lastName, full_name: fullName },
-      emailRedirectTo: `${siteUrl}/auth/callback`,
     },
   });
 
   if (error) {
-    console.error("Supabase sign-up failed", {
+    console.error("Supabase email OTP sign-up failed", {
       code: error.code,
       status: error.status,
       message: error.message,
     });
     redirect("/sign-up?error=signup");
   }
-  if (!data.session) {
-    redirect("/login?message=check-email");
-  }
 
-  redirect("/account");
+  await rememberPendingOtpEmail(email);
+  redirect("/verify-code?flow=signup");
 }
 
 export async function signOut() {

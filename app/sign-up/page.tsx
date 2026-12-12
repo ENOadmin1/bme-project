@@ -17,13 +17,11 @@ export default async function SignUpPage(props: SignUpPageProps) {
   const errorMessage =
     searchParams.error === "configuration"
       ? "Member accounts aren’t configured yet. Add the Supabase settings described in the README."
-      : searchParams.error === "password"
-        ? "Choose a password with at least 8 characters."
-        : searchParams.error === "invalid"
-          ? "Enter your first and last name, a valid email address, and a password."
-          : searchParams.error === "signup"
-          ? "Supabase couldn’t create your account. Check the email, password requirements, and whether email sign-ups are enabled. The dev-server terminal has the specific error."
-            : null;
+      : searchParams.error === "invalid"
+        ? "Enter your first and last name and a valid email address."
+        : searchParams.error === "signup"
+          ? "Supabase couldn’t send your verification code. Check the email and confirm that email sign-ups are enabled."
+          : null;
 
   return (
     <main className="auth-page">
@@ -31,7 +29,7 @@ export default async function SignUpPage(props: SignUpPageProps) {
         <Link className="brand auth-brand" href="/" aria-label="BME home"><BmeLogo /></Link>
         <p className="eyebrow"><span /> Begin your BME journey</p>
         <h1 id="signup-title">Join BME.</h1>
-        <p className="auth-intro">Create your member account and take your next step toward a stronger body, calmer mind, and lasting energy.</p>
+        <p className="auth-intro">Create your member account. We’ll email a one-time code to verify your address and sign you in.</p>
 
         {!configured && (
           <p className="auth-notice" role="status">
@@ -53,10 +51,8 @@ export default async function SignUpPage(props: SignUpPageProps) {
           </div>
           <label htmlFor="email">Email address</label>
           <input id="email" name="email" type="email" autoComplete="email" required disabled={!configured} />
-          <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required disabled={!configured} />
-          <p className="auth-hint">Use at least 8 characters. We’ll email you a confirmation link if email verification is enabled.</p>
-          <button className="button button-primary" type="submit" disabled={!configured}>Create account</button>
+          <p className="auth-hint">No password needed. Enter the six-digit code from your email to finish signing up.</p>
+          <button className="button button-primary" type="submit" disabled={!configured}>Email me a verification code</button>
         </form>
 
         <p className="auth-switch">Already a member? <Link href="/login">Log in</Link></p>
