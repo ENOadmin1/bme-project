@@ -42,6 +42,9 @@ export default async function VerifyCodePage(props: VerifyCodePageProps) {
             <p className="auth-intro">
               We sent a six-digit code to <strong>{email}</strong>. Enter it below to {flow === "signup" ? "finish creating your account" : "sign in"}.
             </p>
+            {flow === "signup" && (
+              <p className="auth-hint">After verification, you’ll be signed in and taken to your member account. BME staff records gym check-ins after confirming your membership is active.</p>
+            )}
             {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
             <form className="auth-form" action={verifyEmailCode}>
               <input type="hidden" name="flow" value={flow} />
