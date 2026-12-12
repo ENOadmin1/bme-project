@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OfferingStatus, SiteFooter, SiteHeader } from "../components/site-chrome";
 import ShopCatalog from "../components/shop-catalog";
+import YogaMatGallery from "../components/yoga-mat-gallery";
 import { apparelGallery } from "../../lib/apparel-gallery";
 import { SHOP_PRODUCT_IMAGE_BUCKET, SHOP_PRODUCT_LOCAL_IMAGES, starterShopProducts, type ShopProductView } from "../../lib/shop-products";
 import { getSupabaseConfig } from "../../lib/supabase/config";
@@ -109,6 +110,7 @@ export default async function ShopPage() {
         </div>
         <p className="pricing-note">BME Wears prices shown here follow the proposed 2027 retail list. Please confirm the final price, size, colour, stock, and delivery with BME before payment.</p>
         <ShopCatalog products={products} whatsappNumber={contact.whatsapp} catalogMessage={catalogMessage} />
+        <YogaMatGallery whatsappNumber={contact.whatsapp} />
 
         <section className="category-subsection shop-catalogue" aria-labelledby="apparel-gallery-title">
           <p className="eyebrow"><span /> BME wear</p>
