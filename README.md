@@ -13,9 +13,11 @@ The site has dedicated pages for Fitness, Wellness, Membership, Book a Coach, Ed
 5. In Supabase Authentication URL settings, set the Site URL to that origin and add both `${NEXT_PUBLIC_SITE_URL}/auth/callback` and `${NEXT_PUBLIC_SITE_URL}/auth/callback?next=%2Freset-password` to the allowed redirect URLs.
 6. Run `npm run dev`.
 
-New members sign up with their name, email, and password. When Supabase email confirmation is enabled, they must follow the confirmation email before logging in.
+Member authentication is passwordless. New members enter their name and email, then verify the six-digit code sent to their inbox; verification signs them in and opens `/account`. Existing members enter their email on `/login` and use the emailed code to sign in. The code is valid for the duration configured in Supabase Auth.
 
-Members can request a password-reset link from the login page. The link returns through `/auth/callback` and opens the new-password form. Configure Supabase email delivery and allow the recovery redirect URL above before testing password recovery.
+To send codes instead of clickable links, enable email authentication in Supabase and update both **Authentication → Email Templates → Magic link or OTP** and **Confirm signup** to display `{{ .Token }}` as the code. Remove link-based sign-in markup from those templates. Configure reliable email delivery (custom SMTP is recommended before public launch) and keep Supabase's OTP request rate limits in mind.
+
+The password-recovery route remains available for accounts that still have a password. Its recovery link returns through `/auth/callback` and opens the new-password form; allow the recovery redirect URL above before testing it.
 
 ## Member dashboard
 
@@ -85,7 +87,8 @@ This project uses vinext to run its Next.js application on Cloudflare Workers. v
 5. In Supabase Authentication URL settings, set the Site URL to `https://bodymindenergyfitness.com` and add both allowed redirect URLs:
    - `https://bodymindenergyfitness.com/auth/callback`
    - `https://bodymindenergyfitness.com/auth/callback?next=%2Freset-password`
-6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, followed by sign-up, email confirmation, sign-in, and password reset.
+   Then update both the **Magic link or OTP** and **Confirm signup** email templates to display `{{ .Token }}` as the six-digit code instead of a sign-in link.
+6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, followed by sign-up and sign-in using an email code. Test password recovery only for accounts that still use passwords.
 
 Do not configure Paystack test credentials in Production. The ignored local `.env.local` file only configures this computer; it does not configure Cloudflare. Keep all service-role and Paystack keys in Worker runtime secrets, never in the Git repository or build variables.
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { signIn } from "../actions/auth";
+import { requestSignInCode } from "../actions/auth";
 import BmeLogo from "../components/bme-logo";
 import MemberQrScanner from "../components/member-qr-scanner";
 import { getSupabaseConfig } from "../../lib/supabase/config";
@@ -24,24 +24,22 @@ export default async function LoginPage(props: LoginPageProps) {
   const errorMessage =
     searchParams.error === "configuration"
       ? "Member login is not configured yet. Add the Supabase settings described in the README."
-      : searchParams.error === "credentials"
-        ? "We couldn’t sign you in with those details. Check your email and password, then try again."
-        : searchParams.error === "callback"
-          ? "We couldn’t verify that email link. It may have expired or already been used; request a fresh confirmation email and try again."
-          : searchParams.error === "session"
-            ? "Your BME session expired. Please sign in again."
-              : searchParams.error === "unconfirmed"
-                ? "Please confirm your email address using the link we sent before signing in."
-            : searchParams.error === "invalid"
-              ? "Enter your email and password to continue."
-              : null;
+      : searchParams.error === "callback"
+        ? "We couldn’t complete the email verification. The link may have expired; request a fresh email."
+        : searchParams.error === "session"
+          ? "Your BME session expired. Please sign in again."
+          : searchParams.error === "code"
+            ? "We couldn’t send a sign-in code. Check the email address and try again shortly."
+            : searchParams.error === "code-expired"
+              ? "Your verification request expired. Request a new email code and try again."
+              : searchParams.error === "invalid"
+                ? "Enter your email address to continue."
+                : null;
   const infoMessage =
-    searchParams.message === "check-email"
-      ? "Your account is ready for verification. Check your inbox for the confirmation link, then sign in."
-      : searchParams.message === "signed-out"
-        ? "You’ve been signed out."
-        : searchParams.message === "password-updated"
-          ? "Your password has been updated. Sign in with your new password."
+    searchParams.message === "signed-out"
+      ? "You’ve been signed out."
+      : searchParams.message === "password-updated"
+        ? "Your password was updated. Sign in using a one-time email code."
         : null;
 
   return (
@@ -61,7 +59,7 @@ export default async function LoginPage(props: LoginPageProps) {
         <section className="auth-card" aria-labelledby="login-title">
           <p className="eyebrow"><span /> Member access</p>
           <h2 id="login-title">Welcome back.</h2>
-          <p className="auth-intro">Log in to your BME member account.</p>
+          <p className="auth-intro">Enter your email and we’ll send you a one-time sign-in code.</p>
 
           {!configured && (
             <p className="auth-notice" role="status">
@@ -71,14 +69,11 @@ export default async function LoginPage(props: LoginPageProps) {
           {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
           {infoMessage && <p className="auth-notice" role="status">{infoMessage}</p>}
 
-          <form className="auth-form" action={signIn}>
+          <form className="auth-form" action={requestSignInCode}>
             <input type="hidden" name="next" value={searchParams.next ?? ""} />
             <label htmlFor="email">Email address</label>
             <input id="email" name="email" type="email" autoComplete="email" required disabled={!configured} />
-            <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" autoComplete="current-password" required disabled={!configured} />
-            <Link className="auth-forgot-link" href="/forgot-password">Forgot your password?</Link>
-            <button className="button button-primary" type="submit" disabled={!configured}>Log in</button>
+            <button className="button button-primary" type="submit" disabled={!configured}>Email me a sign-in code</button>
           </form>
 
           <MemberQrScanner />
