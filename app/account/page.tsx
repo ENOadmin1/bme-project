@@ -30,6 +30,21 @@ type AccountPageProps = {
   }>;
 };
 
+function recoverAccountQuery<T>(
+  query: PromiseLike<{
+    data: T | null;
+    error: { code: string; message: string } | null;
+  }>,
+): Promise<{
+  data: T | null;
+  error: { code: string; message: string } | null;
+}> {
+  return Promise.resolve(query).catch(() => ({
+    data: null,
+    error: { code: "NETWORK_ERROR", message: "Account data request failed." },
+  }));
+}
+
 function formatClassDate(value: string) {
   return new Intl.DateTimeFormat("en-NG", {
     dateStyle: "medium",
@@ -82,34 +97,44 @@ export default async function AccountPage(props: AccountPageProps) {
     { data: payments, error: paymentsError },
     { data: attendance, error: attendanceError },
   ] = await Promise.all([
-    supabase
-      .from("member_profiles")
-      .select("full_name, phone, age, sex, weight_kg, height_cm, goal, experience, training_days, limitations")
-      .eq("member_id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("workout_sessions")
-      .select("id, activity, duration_seconds, steps, distance_meters, average_heart_rate, notes, route_points, created_at")
-      .eq("member_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(20),
-    supabase
-      .from("member_memberships")
-      .select("member_number, member_name, qr_token, plan_name, status, starts_at, expires_at")
-      .eq("member_id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("member_payments")
-      .select("id, plan_name, amount_ngn, payment_method, payment_status, received_at, note")
-      .eq("member_id", user.id)
-      .order("received_at", { ascending: false })
-      .limit(10),
-    supabase
-      .from("member_attendance")
-      .select("id, checked_in_at, workout_type")
-      .eq("member_id", user.id)
-      .order("checked_in_at", { ascending: false })
-      .limit(10),
+    recoverAccountQuery(
+      supabase
+        .from("member_profiles")
+        .select("full_name, phone, age, sex, weight_kg, height_cm, goal, experience, training_days, limitations")
+        .eq("member_id", user.id)
+        .maybeSingle(),
+    ),
+    recoverAccountQuery(
+      supabase
+        .from("workout_sessions")
+        .select("id, activity, duration_seconds, steps, distance_meters, average_heart_rate, notes, route_points, created_at")
+        .eq("member_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ),
+    recoverAccountQuery(
+      supabase
+        .from("member_memberships")
+        .select("member_number, member_name, qr_token, plan_name, status, starts_at, expires_at")
+        .eq("member_id", user.id)
+        .maybeSingle(),
+    ),
+    recoverAccountQuery(
+      supabase
+        .from("member_payments")
+        .select("id, plan_name, amount_ngn, payment_method, payment_status, received_at, note")
+        .eq("member_id", user.id)
+        .order("received_at", { ascending: false })
+        .limit(10),
+    ),
+    recoverAccountQuery(
+      supabase
+        .from("member_attendance")
+        .select("id, checked_in_at, workout_type")
+        .eq("member_id", user.id)
+        .order("checked_in_at", { ascending: false })
+        .limit(10),
+    ),
   ]);
   const missingProfileTable = profileError?.code === "42P01" || profileError?.code === "PGRST205";
   const missingProfilePhoneColumn = (
@@ -127,12 +152,14 @@ export default async function AccountPage(props: AccountPageProps) {
     workout_type?: string | null;
   }> = attendance ?? [];
   if (missingAttendanceWorkoutColumn) {
-    const fallbackAttendance = await supabase
-      .from("member_attendance")
-      .select("id, checked_in_at")
-      .eq("member_id", user.id)
-      .order("checked_in_at", { ascending: false })
-      .limit(10);
+    const fallbackAttendance = await recoverAccountQuery(
+      supabase
+        .from("member_attendance")
+        .select("id, checked_in_at")
+        .eq("member_id", user.id)
+        .order("checked_in_at", { ascending: false })
+        .limit(10),
+    );
     attendanceLoadError = fallbackAttendance.error;
     attendanceRows = fallbackAttendance.data ?? [];
   }
@@ -150,12 +177,14 @@ export default async function AccountPage(props: AccountPageProps) {
     note: string | null;
   }> = payments ?? [];
   if (missingPaymentStatusColumn) {
-    const fallbackPayments = await supabase
-      .from("member_payments")
-      .select("id, plan_name, amount_ngn, payment_method, received_at, note")
-      .eq("member_id", user.id)
-      .order("received_at", { ascending: false })
-      .limit(10);
+    const fallbackPayments = await recoverAccountQuery(
+      supabase
+        .from("member_payments")
+        .select("id, plan_name, amount_ngn, payment_method, received_at, note")
+        .eq("member_id", user.id)
+        .order("received_at", { ascending: false })
+        .limit(10),
+    );
     paymentLoadError = fallbackPayments.error;
     paymentRows = fallbackPayments.data ?? [];
   }
