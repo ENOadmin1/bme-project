@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
+import YogaMatGallery from "../components/yoga-mat-gallery";
 import { getPublicSiteContent } from "../../lib/site-content";
 
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function WellnessPage() {
-  const { catalogue } = await getPublicSiteContent();
+  const { catalogue, settings } = await getPublicSiteContent();
   return (
     <CategoryPage
       pageKey="wellness"
@@ -29,6 +30,7 @@ export default async function WellnessPage() {
           </article>
         ))}
       </div>
+      <YogaMatGallery whatsappNumber={settings.whatsapp} />
       <section className="category-subsection">
         <p className="eyebrow"><span /> The BME wellness approach</p>
         <h2>Make space for the mind and energy.</h2>

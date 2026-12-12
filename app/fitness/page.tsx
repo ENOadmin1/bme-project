@@ -28,7 +28,7 @@ export default async function FitnessPage() {
             <span>{item.number} · {item.href === "/coach" ? "PERSONAL COACHING" : "GROUP FITNESS"}</span>
             <h2>{item.title}</h2>
             <p>{item.text}</p>
-            <Link className="card-link" href={item.href}>{item.link} <span aria-hidden="true">→</span></Link>
+            <Link className="card-link" href={item.title === "Yoga and mobility" ? "/wellness#yoga-mat-designs" : item.href}>{item.link} <span aria-hidden="true">→</span></Link>
           </article>
         ))}
       </div>
