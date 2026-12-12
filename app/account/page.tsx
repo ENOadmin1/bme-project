@@ -116,6 +116,7 @@ export default async function AccountPage(props: AccountPageProps) {
     profileError?.code === "42703" || profileError?.code === "PGRST204"
   ) && /\bphone\b/i.test(profileError.message);
   const missingWorkoutTable = workoutError?.code === "42P01" || workoutError?.code === "PGRST205";
+  const missingAttendanceTable = attendanceError?.code === "42P01" || attendanceError?.code === "PGRST205";
   const missingAttendanceWorkoutColumn = (
     attendanceError?.code === "42703" || attendanceError?.code === "PGRST204"
   ) && /\bworkout_type\b/i.test(attendanceError.message);
@@ -243,7 +244,7 @@ export default async function AccountPage(props: AccountPageProps) {
           <a href="#membership"><span>01</span><strong>Membership pass</strong><small>Number, status, and QR</small></a>
           <a href="#profile"><span>02</span><strong>Training profile</strong><small>Your goals and details</small></a>
           <a href="#workouts"><span>03</span><strong>Workout tracking</strong><small>Log and measure sessions</small></a>
-          <a href="#history"><span>04</span><strong>My history</strong><small>Payments and activity</small></a>
+          <a href="#attendance"><span>04</span><strong>Attendance &amp; payments</strong><small>Your visits and membership payments</small></a>
         </nav>
 
         {membership && membershipQr && (
@@ -294,32 +295,37 @@ export default async function AccountPage(props: AccountPageProps) {
           <WorkoutTracker />
         </div>
 
-        <section className="account-panel account-list-panel" id="history">
-          <p className="eyebrow"><span /> Payment history</p>
-          <h2>Membership payments</h2>
-          {paymentRows.length === 0 && <p className="member-form-note">Verified online payments and payments recorded by BME staff will appear here.</p>}
-          {paymentRows.map((payment) => (
-            <article className="member-list-item" key={payment.id}>
-              <div>
-                <strong>{payment.plan_name} · NGN {Number(payment.amount_ngn).toLocaleString("en-NG")}</strong>
-                <span>{formatClassDate(String(payment.received_at).slice(0, 10))} · {payment.payment_method}</span>
-                {"payment_status" in payment && payment.payment_status === "pending" && <span>Awaiting Paystack confirmation</span>}
-                {"payment_status" in payment && payment.payment_status === "failed" && <span>Payment was not completed</span>}
-                {payment.note && <p>{payment.note}</p>}
-              </div>
-            </article>
-          ))}
-          {attendanceRows.length > 0 && (
-            <div className="member-attendance-history">
-              <h3>Recent gym check-ins</h3>
-              {attendanceRows.map((visit) => (
-                <p key={visit.id}>
-                  {formatClassDate(String(visit.checked_in_at).slice(0, 10))}
-                  {visit.workout_type ? ` · ${visit.workout_type}` : ""}
-                </p>
-              ))}
-            </div>
-          )}
+        <section className="account-panel account-list-panel" id="attendance">
+          <p className="eyebrow"><span /> Member history</p>
+          <h2>Attendance and payments</h2>
+          <div className="member-attendance-history">
+            <h3>Recent gym check-ins</h3>
+            {missingAttendanceTable
+              ? <p>Attendance history is not set up yet. BME needs to run <code>supabase/member-memberships.sql</code>.</p>
+              : attendanceRows.length === 0
+                ? <p>No check-ins recorded yet. Once BME confirms your membership is active, show your QR pass to staff. Your recorded visits will appear here.</p>
+                : attendanceRows.map((visit) => (
+                  <p key={visit.id}>
+                    {formatClassDate(String(visit.checked_in_at).slice(0, 10))}
+                    {visit.workout_type ? ` · ${visit.workout_type}` : ""}
+                  </p>
+                ))}
+          </div>
+          <div className="member-attendance-history">
+            <h3>Membership payments</h3>
+            {paymentRows.length === 0 && <p className="member-form-note">Verified online payments and payments recorded by BME staff will appear here.</p>}
+            {paymentRows.map((payment) => (
+              <article className="member-list-item" key={payment.id}>
+                <div>
+                  <strong>{payment.plan_name} · NGN {Number(payment.amount_ngn).toLocaleString("en-NG")}</strong>
+                  <span>{formatClassDate(String(payment.received_at).slice(0, 10))} · {payment.payment_method}</span>
+                  {"payment_status" in payment && payment.payment_status === "pending" && <span>Awaiting Paystack confirmation</span>}
+                  {"payment_status" in payment && payment.payment_status === "failed" && <span>Payment was not completed</span>}
+                  {payment.note && <p>{payment.note}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="account-panel account-list-panel">

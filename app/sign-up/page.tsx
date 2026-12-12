@@ -29,7 +29,7 @@ export default async function SignUpPage(props: SignUpPageProps) {
         <Link className="brand auth-brand" href="/" aria-label="BME home"><BmeLogo /></Link>
         <p className="eyebrow"><span /> Begin your BME journey</p>
         <h1 id="signup-title">Join BME.</h1>
-        <p className="auth-intro">Create your member account. We’ll email a one-time code to verify your address and sign you in.</p>
+        <p className="auth-intro">Create your member account. We’ll email a one-time code to verify your address and sign you in. After verification, you’ll go to your account’s attendance section.</p>
 
         {!configured && (
           <p className="auth-notice" role="status">

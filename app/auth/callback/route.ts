@@ -5,7 +5,7 @@ import { createSupabaseServerClient } from "../../../lib/supabase/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const isPasswordResetFlow = request.nextUrl.searchParams.get("next") === "/reset-password";
-  const nextPath = isPasswordResetFlow ? "/reset-password" : "/account";
+  const nextPath = isPasswordResetFlow ? "/reset-password" : "/account#attendance";
   if (!code || !getSupabaseConfig()) {
     const errorPath = isPasswordResetFlow
       ? "/forgot-password?error=callback"

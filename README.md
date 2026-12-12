@@ -88,7 +88,7 @@ This project uses vinext to run its Next.js application on Cloudflare Workers. v
    - `https://bodymindenergyfitness.com/auth/callback`
    - `https://bodymindenergyfitness.com/auth/callback?next=%2Freset-password`
    Then update both the **Magic link or OTP** and **Confirm signup** email templates to display `{{ .Token }}` as the six-digit code instead of a sign-in link.
-6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, followed by sign-up and sign-in using an email code. Test password recovery only for accounts that still use passwords.
+6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, followed by sign-up and sign-in using an email code. Successful member verification opens the account attendance section; attendance appears after staff records a check-in for an active membership. Test password recovery only for accounts that still use passwords.
 
 Do not configure Paystack test credentials in Production. The ignored local `.env.local` file only configures this computer; it does not configure Cloudflare. Keep all service-role and Paystack keys in Worker runtime secrets, never in the Git repository or build variables.
 

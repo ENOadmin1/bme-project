@@ -6,19 +6,20 @@ import { getSupabaseConfig } from "../../lib/supabase/config";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 const pendingOtpEmailCookie = "bme-pending-otp-email";
+const memberAttendancePath = "/account#attendance";
 
 function getSafeNextPath(value: string) {
-  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/account";
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return memberAttendancePath;
   }
 
   try {
     const url = new URL(value, "https://bme.invalid");
     return url.origin === "https://bme.invalid"
       ? `${url.pathname}${url.search}${url.hash}`
-      : "/account";
+      : memberAttendancePath;
   } catch {
-    return "/account";
+    return memberAttendancePath;
   }
 }
 
@@ -74,7 +75,7 @@ export async function verifyEmailCode(formData: FormData) {
   }
   const nextPath = flow === "login"
     ? getSafeNextPath(String(formData.get("next") ?? ""))
-    : "/account";
+    : memberAttendancePath;
 
   const cookieStore = await cookies();
   const email = cookieStore.get(pendingOtpEmailCookie)?.value;
@@ -209,7 +210,7 @@ export async function signUp(formData: FormData) {
   }
 
   await rememberPendingOtpEmail(email);
-  redirect("/verify-code?flow=signup");
+  redirect(`/verify-code?flow=signup&next=${encodeURIComponent(memberAttendancePath)}`);
 }
 
 export async function signOut() {
