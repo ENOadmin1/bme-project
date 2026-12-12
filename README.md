@@ -13,11 +13,9 @@ The site has dedicated pages for Fitness, Wellness, Membership, Book a Coach, Ed
 5. In Supabase Authentication URL settings, set the Site URL to that origin and add both `${NEXT_PUBLIC_SITE_URL}/auth/callback` and `${NEXT_PUBLIC_SITE_URL}/auth/callback?next=%2Freset-password` to the allowed redirect URLs.
 6. Run `npm run dev`.
 
-Member authentication is passwordless. New members enter their name and email, then verify the six-digit code sent to their inbox; verification signs them in and opens `/account`. Existing members enter their email on `/login` and use the emailed code to sign in. The code is valid for the duration configured in Supabase Auth.
+Member authentication uses email and password. New members enter their name, email, and a password of at least eight characters. If email confirmation is enabled in Supabase, they must follow the confirmation link before they are signed in and taken to `/account#attendance`. Existing members sign in at `/login`; the page also links to password recovery.
 
-To send codes instead of clickable links, enable email authentication in Supabase and update both **Authentication → Email Templates → Magic link or OTP** and **Confirm signup** to display `{{ .Token }}` as the code. Remove link-based sign-in markup from those templates. Configure reliable email delivery (custom SMTP is recommended before public launch) and keep Supabase's OTP request rate limits in mind.
-
-The password-recovery route remains available for accounts that still have a password. Its recovery link returns through `/auth/callback` and opens the new-password form; allow the recovery redirect URL above before testing it.
+In Supabase **Authentication → Email Templates → Confirm signup**, use the confirmation link (`{{ .ConfirmationURL }}`), not a one-time code (`{{ .Token }}`). The password-recovery email should also use a confirmation link. Configure reliable email delivery (custom SMTP is recommended before public launch). Recovery links return through `/auth/callback` and open the new-password form; allow the recovery redirect URL above.
 
 ## Member dashboard
 
@@ -87,8 +85,8 @@ This project uses vinext to run its Next.js application on Cloudflare Workers. v
 5. In Supabase Authentication URL settings, set the Site URL to `https://bodymindenergyfitness.com` and add both allowed redirect URLs:
    - `https://bodymindenergyfitness.com/auth/callback`
    - `https://bodymindenergyfitness.com/auth/callback?next=%2Freset-password`
-   Then update both the **Magic link or OTP** and **Confirm signup** email templates to display `{{ .Token }}` as the six-digit code instead of a sign-in link.
-6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, followed by sign-up and sign-in using an email code. Successful member verification opens the account attendance section; attendance appears after staff records a check-in for an active membership. Test password recovery only for accounts that still use passwords.
+   Keep email/password sign-up enabled and set the **Confirm signup** and **Reset password** templates to use their email confirmation links, not one-time codes.
+6. After the domain is active and the Worker has deployed, check `/login`, `/membership`, and `/shop`, then create a member account with a password and sign in. If email confirmation is enabled, verify the confirmation link returns to the site and opens the account attendance section. Attendance appears after staff records a check-in for an active membership. Test password recovery.
 
 Do not configure Paystack test credentials in Production. The ignored local `.env.local` file only configures this computer; it does not configure Cloudflare. Keep all service-role and Paystack keys in Worker runtime secrets, never in the Git repository or build variables.
 
