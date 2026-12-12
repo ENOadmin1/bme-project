@@ -159,17 +159,17 @@ export type SiteContent = {
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   settings: {
-    tagline: "Body, Mind and Energy for human wholeness.",
-    phone: "09064322414",
+    tagline: "A strong and flexible body. A clear mind. A vibrant energy.",
+    phone: "",
     whatsapp: "08160708140",
-    email: "exceptionalnumberedoasis@gmail.com",
+    email: "",
     address: "17 Omotayo Awoyemi Crescent, Sabo Oniba, Ojo, Lagos State, Nigeria",
   },
   home: {
     hero: {
       eyebrow: "Body · Mind · Energy",
-      title: "A strong, flexible body.",
-      accent: "A clear mind.\nVibrant energy.",
+      title: "A strong and flexible body.",
+      accent: "A clear mind.\nA vibrant energy.",
       lead: "Practical fitness, wellness, learning and conscious living for everyday life.",
       supportingCopy: [
         "BME explores the connection between body, mind and energy through practical movement, awareness, education and everyday wellbeing.",
@@ -558,6 +558,11 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
   const savedSettings = isRecord(value.settings) ? value.settings : {};
   const savedHero = isRecord(savedHome.hero) ? savedHome.hero : {};
   const savedPrograms = isRecord(savedHome.programs) ? savedHome.programs : {};
+  const isDefaultBmePhone = savedSettings.phone === "09064322414";
+  const isDefaultBmeEmail = savedSettings.email === "exceptionalnumberedoasis@gmail.com";
+  const isDefaultBmeTagline = savedSettings.tagline === "Body, Mind and Energy for human wholeness.";
+  const isDefaultBmeHero = savedHero.title === "A strong, flexible body."
+    && savedHero.accent === "A clear mind.\nVibrant energy.";
   const isLegacyDefaultHero = savedHero.title === "Move with" && savedHero.accent === "purpose.";
   const isLegacyBmeHero = savedHero.title === "Stronger body."
     && savedHero.accent === "Stronger mind.\nBetter you.";
@@ -573,6 +578,10 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
       supportingCopy: DEFAULT_SITE_CONTENT.home.hero.supportingCopy,
     } : {}),
     ...(isLegacyBmeHero ? { accent: DEFAULT_SITE_CONTENT.home.hero.accent } : {}),
+    ...(isDefaultBmeHero ? {
+      title: DEFAULT_SITE_CONTENT.home.hero.title,
+      accent: DEFAULT_SITE_CONTENT.home.hero.accent,
+    } : {}),
   };
   const programs = {
     ...DEFAULT_SITE_CONTENT.home.programs,
@@ -598,9 +607,12 @@ export function normalizeSiteContent(value: unknown): SiteContent | null {
     settings: {
       ...DEFAULT_SITE_CONTENT.settings,
       ...savedSettings,
+      ...(isDefaultBmePhone ? { phone: DEFAULT_SITE_CONTENT.settings.phone } : {}),
+      ...(isDefaultBmeEmail ? { email: DEFAULT_SITE_CONTENT.settings.email } : {}),
       ...(savedSettings.address === "15 Omotayo Awoyemi Crescent, Sabo Oniba, Ojo, Lagos, Nigeria"
         ? { address: DEFAULT_SITE_CONTENT.settings.address }
         : {}),
+      ...(isDefaultBmeTagline ? { tagline: DEFAULT_SITE_CONTENT.settings.tagline } : {}),
     },
     home: {
       ...savedHome,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CategoryPage, OfferingStatus } from "../components/site-chrome";
 import { getPublicSiteContent } from "../../lib/site-content";
+import { getBmeWhatsAppUrl } from "../../lib/contact";
 
 
 
@@ -11,6 +12,10 @@ export const metadata: Metadata = {
 
 export default async function CorporateWellnessPage() {
   const { settings, catalogue } = await getPublicSiteContent();
+  const email = settings.email.trim();
+  const enquiryUrl = email
+    ? `mailto:${email}?subject=BME%20corporate%20wellness%20enquiry`
+    : getBmeWhatsAppUrl(settings.whatsapp, "Hello BME, I’d like to enquire about a corporate wellness partnership.");
   return (
     <CategoryPage
       pageKey="corporate-wellness"
@@ -43,7 +48,7 @@ export default async function CorporateWellnessPage() {
       </section>
       <div className="category-cta">
         <p>Corporate wellness is not a substitute for occupational health or clinical care. Clinical services require appropriately qualified professionals.</p>
-        <a className="button button-primary" href={`mailto:${settings.email}?subject=BME%20corporate%20wellness%20enquiry`}>Enquire about a partnership <b>↗</b></a>
+        <a className="button button-primary" href={enquiryUrl} target="_blank" rel="noopener noreferrer">Enquire about a partnership <b>↗</b></a>
       </div>
     </CategoryPage>
   );

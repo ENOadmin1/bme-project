@@ -13,6 +13,8 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const { settings } = await getPublicSiteContent();
+  const phone = settings.phone.trim();
+  const email = settings.email.trim();
   const directionsUrl = getBmeMapDirectionsUrl(settings.address);
   const mapEmbedUrl = getBmeMapEmbedUrl(settings.address);
   const whatsappUrl = getBmeWhatsAppUrl(
@@ -30,8 +32,8 @@ export default async function ContactPage() {
         <div className="location-details">
           <h2 id="location-heading">Visit the BME gym.</h2>
           <address className="contact-details contact-page-details">
-            <div><span className="contact-label">Phone</span><a href={`tel:${settings.phone}`}>{settings.phone}</a></div>
-            <div><span className="contact-label">Email</span><a href={`mailto:${settings.email}`}>{settings.email}</a></div>
+            {phone && <div><span className="contact-label">Phone</span><a href={`tel:${phone}`}>{phone}</a></div>}
+            {email && <div><span className="contact-label">Email</span><a href={`mailto:${email}`}>{email}</a></div>}
             <div><span className="contact-label">Address</span><span>{settings.address}</span></div>
           </address>
           <a className="button button-ghost" href={directionsUrl} target="_blank" rel="noopener noreferrer">
@@ -51,21 +53,23 @@ export default async function ContactPage() {
       <section className="category-subsection">
         <p className="eyebrow"><span /> Enquiries</p>
         <h2>Tell us what you’re looking for.</h2>
-        <p className="category-subsection-copy">Choose the route that suits you: call for a quick question, email for a detailed request, or message BME on WhatsApp about membership, classes, coaching, wellness, products, or a partnership. Say which service interests you and include any preferred dates or times so the team can respond with useful next steps.</p>
+        <p className="category-subsection-copy">Message BME on WhatsApp about membership, classes, coaching, wellness, products, or a partnership. Say which service interests you and include any preferred dates or times so the team can respond with useful next steps.</p>
         <div className="prose-columns">
           <p>For class or membership questions, confirm the schedule, access details, availability, and booking requirements with BME before travelling.</p>
           <p>For products, include the item you are interested in and ask about current stock and delivery. Delivery fees are confirmed before dispatch. Prices and services not listed on the site are confirmed directly with BME.</p>
         </div>
         <div className="member-actions">
           <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Chat with BME on WhatsApp <b>↗</b></a>
-          <a className="button button-primary" href={`mailto:${settings.email}?subject=BME%20enquiry`}>Email BME <b>↗</b></a>
+          {email && <a className="button button-primary" href={`mailto:${email}?subject=BME%20enquiry`}>Email BME <b>↗</b></a>}
           <Link className="button button-ghost" href="/corporate-wellness">Corporate wellness</Link>
         </div>
       </section>
-      <section className="category-feature">
-        <h2>Prefer to call?</h2>
-        <p>Call <a href={`tel:${settings.phone}`}>{settings.phone}</a> for enquiries. If you are writing by email, include a clear subject such as “Membership”, “Coaching”, or “Shop order” to help route your message.</p>
-      </section>
+      {phone && (
+        <section className="category-feature">
+          <h2>Prefer to call?</h2>
+          <p>Call <a href={`tel:${phone}`}>{phone}</a> for enquiries.</p>
+        </section>
+      )}
     </CategoryPage>
   );
 }

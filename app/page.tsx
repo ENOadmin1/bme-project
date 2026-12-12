@@ -130,8 +130,8 @@ export default async function Home() {
         <div className="contact-copy">
           <p>{home.contact.text}</p>
           <address className="contact-details">
-            <a href={`tel:${settings.phone}`}>{settings.phone}</a>
-            <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            {settings.phone.trim() && <a href={`tel:${settings.phone.trim()}`}>{settings.phone}</a>}
+            {settings.email.trim() && <a href={`mailto:${settings.email.trim()}`}>{settings.email}</a>}
             <span>{settings.address}</span>
           </address>
           <div className="hero-actions">
