@@ -30,19 +30,19 @@ type AccountPageProps = {
   }>;
 };
 
-function recoverAccountQuery<T>(
-  query: PromiseLike<{
-    data: T | null;
-    error: { code: string; message: string } | null;
-  }>,
-): Promise<{
-  data: T | null;
-  error: { code: string; message: string } | null;
+function recoverAccountQuery<Result extends { data: unknown; error: unknown }>(
+  query: PromiseLike<Result>,
+): Promise<Result | {
+  data: null;
+  error: { code: string; message: string };
 }> {
-  return Promise.resolve(query).catch(() => ({
-    data: null,
-    error: { code: "NETWORK_ERROR", message: "Account data request failed." },
-  }));
+  return Promise.resolve(query).then(
+    (result) => result,
+    () => ({
+      data: null,
+      error: { code: "NETWORK_ERROR", message: "Account data request failed." },
+    }),
+  );
 }
 
 function formatClassDate(value: string) {
