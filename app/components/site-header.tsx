@@ -113,8 +113,9 @@ export default function SiteHeader() {
 
   return (
     <header className={`nav-shell${catalogueOpen ? " is-catalogue-open" : ""}`}>
-      <Link className="brand" href="/" aria-label="BME home">
+      <Link className="brand" href="/" aria-label="BME — Fit for Life">
         <BmeLogo />
+        <span className="brand-tagline">Fit for Life</span>
       </Link>
       <nav className="site-primary-nav" aria-label="Main navigation">
         {mainLinks.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}

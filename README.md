@@ -59,14 +59,16 @@ Membership prices are denominated in NGN. The site can display approximate conve
 
 ## Cloudflare Zaraz analytics
 
-The site emits two privacy-limited Zaraz events when Zaraz is enabled for the domain:
+The site asks visitors to opt in to analytics before sending either of these Zaraz events:
 
 - `bme_page_view` with only the public `page_path`.
 - `bme_contact_click` with only the public `page_path` and a `channel` value of `whatsapp`, `email`, or `phone`.
 
-Tracking is skipped on member account, authentication, payment, and admin routes. Event payloads never include query strings, link text, member details, cart contents, attendance, workout data, or payment values. Contact clicks count a click, not a completed message, call, or email. If Zaraz is not enabled or unavailable, the site continues normally and sends no events.
+Visitors can reject analytics or change their choice later using **Cookie settings**. The choice is stored in their browser. Tracking is skipped on member account, authentication, payment, and admin routes, and unless a visitor opts in. Event payloads never include query strings, link text, member details, cart contents, attendance, workout data, or payment values. Contact clicks count a click, not a completed message, call, or email. If Zaraz is not enabled or unavailable, the site continues normally and sends no events.
 
-To receive analytics, open **Cloudflare → Zaraz → Third-party tools**, add the analytics destination BME chooses, and configure event triggers for `bme_page_view` and `bme_contact_click`. Map `page_path` and `channel` only; do not enable automatic collection of account or sensitive form data. Confirm the destination's consent and privacy settings before enabling it for visitors. Code changes alone do not enable Zaraz or create an analytics destination.
+The app's `POST /api/zaraz-events` endpoint accepts only these event names and fields, rejects private paths and extra properties, and writes the approved values to the `bme_website_events` Workers Analytics Engine dataset. It requires the `BME_ANALYTICS_INGEST_TOKEN` Worker secret as a bearer token. Set a strong random value as a secret on the deployed `bme-project` Worker; configure the same value as the `Authorization: Bearer …` header on each Zaraz HTTP Request action. Keep it out of source control and never put it in browser code or chat.
+
+To finish setup in Cloudflare, enable Zaraz for the domain, add its HTTP Request tool, and create two event-name triggers: `bme_page_view` and `bme_contact_click`. Point each action to `https://bodymindenergyfitness.com/api/zaraz-events` using POST and `Content-Type: application/json`. The page-view action body should contain only `{"event_name":"bme_page_view","page_path":"{{ client.page_path }}"}`; the contact-click action should contain only `{"event_name":"bme_contact_click","page_path":"{{ client.page_path }}","channel":"{{ client.channel }}"}`. The site does not send anything until the visitor opts in. Do not configure Google destinations or automatic collection of account or sensitive form data. Analytics Engine starts storing data only after the Worker is deployed, the secret and Zaraz actions are configured, and visitors opt in; configuration history cannot recover past visits.
 
 ## Paystack test checkout
 
