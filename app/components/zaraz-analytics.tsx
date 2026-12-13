@@ -132,18 +132,20 @@ export default function ZarazAnalytics() {
         type="button"
         onClick={() => setShowPreferences(true)}
       >
-        Privacy choices
+        Cookie settings
       </button>
     );
   }
 
   return (
-    <aside className="analytics-consent" aria-label="Analytics privacy choices">
+    <aside className="analytics-consent" aria-label="Cookie preferences">
       <div>
-        <strong>Help us improve BME</strong>
+        <strong>Cookie preferences</strong>
         <p>
-          Allow privacy-limited analytics for public page visits and contact-link clicks.
-          We do not send account, attendance, workout, or payment information.
+          We use essential cookies and similar technologies to keep BME working. With your
+          permission, we also use privacy-limited analytics to understand public page visits and
+          contact-link clicks. Analytics never includes account, attendance, workout, or payment
+          information.
         </p>
       </div>
       <div className="analytics-consent-actions">
@@ -151,7 +153,7 @@ export default function ZarazAnalytics() {
           Allow analytics
         </button>
         <button type="button" onClick={() => chooseConsent("rejected")}>
-          {consent === "rejected" ? "Keep analytics off" : "No thanks"}
+          {consent === "rejected" ? "Keep analytics off" : "Reject analytics"}
         </button>
         {consent !== null && (
           <button
