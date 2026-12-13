@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 declare global {
@@ -13,6 +13,10 @@ declare global {
     };
   }
 }
+
+type AnalyticsConsent = "accepted" | "rejected" | null;
+
+const consentStorageKey = "bme-analytics-consent";
 
 const excludedPathPrefixes = [
   "/account",
@@ -61,11 +65,36 @@ function getContactChannel(href: string): string | null {
 
 export default function ZarazAnalytics() {
   const pathname = usePathname();
+  const [consent, setConsent] = useState<AnalyticsConsent>(null);
+  const [consentLoaded, setConsentLoaded] = useState(false);
+  const [showPreferences, setShowPreferences] = useState(false);
+  const lastTrackedPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isExcludedPath(pathname)) return;
+    let savedConsent: AnalyticsConsent = null;
+    try {
+      const savedValue = window.localStorage.getItem(consentStorageKey);
+      if (savedValue === "accepted" || savedValue === "rejected") {
+        savedConsent = savedValue;
+      }
+    } catch (error) {
+      console.warn("Could not read BME analytics preferences in this browser.", error);
+    }
 
-    trackEvent("bme_page_view", { page_path: pathname });
+    const frame = window.requestAnimationFrame(() => {
+      setConsent(savedConsent);
+      setConsentLoaded(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (!consentLoaded || consent !== "accepted" || isExcludedPath(pathname)) return;
+
+    if (lastTrackedPath.current !== pathname) {
+      lastTrackedPath.current = pathname;
+      trackEvent("bme_page_view", { page_path: pathname });
+    }
 
     function handleClick(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
@@ -81,7 +110,59 @@ export default function ZarazAnalytics() {
 
     document.addEventListener("click", handleClick);
     return () => document.removeEventListener("click", handleClick);
-  }, [pathname]);
+  }, [consent, consentLoaded, pathname]);
 
-  return null;
+  function chooseConsent(nextConsent: Exclude<AnalyticsConsent, null>) {
+    try {
+      window.localStorage.setItem(consentStorageKey, nextConsent);
+    } catch (error) {
+      console.warn("Could not save BME analytics preferences in this browser.", error);
+    }
+    if (nextConsent === "accepted") lastTrackedPath.current = null;
+    setConsent(nextConsent);
+    setShowPreferences(false);
+  }
+
+  if (!consentLoaded || isExcludedPath(pathname)) return null;
+
+  if (consent !== null && !showPreferences) {
+    return (
+      <button
+        className="analytics-preferences-button"
+        type="button"
+        onClick={() => setShowPreferences(true)}
+      >
+        Privacy choices
+      </button>
+    );
+  }
+
+  return (
+    <aside className="analytics-consent" aria-label="Analytics privacy choices">
+      <div>
+        <strong>Help us improve BME</strong>
+        <p>
+          Allow privacy-limited analytics for public page visits and contact-link clicks.
+          We do not send account, attendance, workout, or payment information.
+        </p>
+      </div>
+      <div className="analytics-consent-actions">
+        <button type="button" onClick={() => chooseConsent("accepted")}>
+          Allow analytics
+        </button>
+        <button type="button" onClick={() => chooseConsent("rejected")}>
+          {consent === "rejected" ? "Keep analytics off" : "No thanks"}
+        </button>
+        {consent !== null && (
+          <button
+            type="button"
+            className="analytics-consent-close"
+            onClick={() => setShowPreferences(false)}
+          >
+            Close
+          </button>
+        )}
+      </div>
+    </aside>
+  );
 }

@@ -14,6 +14,19 @@ export default defineConfig({
     }),
     cloudflare({
       auxiliaryWorkers: [{ config: responseStoreServiceBinding }],
+      config: (config) => ({
+        ...config,
+        worker: {
+          ...config.worker,
+          env: {
+            ...config.worker.env,
+            BME_ANALYTICS: {
+              type: "analytics-engine-dataset",
+              name: "bme_website_events",
+            },
+          },
+        },
+      }),
       viteEnvironment: {
         name: "rsc",
         childEnvironments: ["ssr"],
