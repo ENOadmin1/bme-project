@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PwaRegister from "./components/pwa-register";
 import ScrollProgress from "./components/scroll-progress";
+import ZarazAnalytics from "./components/zaraz-analytics";
 import "./globals.css";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <PwaRegister />
         <ScrollProgress />
+        <ZarazAnalytics />
         {children}
       </body>
     </html>

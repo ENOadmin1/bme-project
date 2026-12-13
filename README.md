@@ -57,6 +57,17 @@ The wider BME brief includes current, planned, and potential offerings. Each pag
 
 Membership prices are denominated in NGN. The site can display approximate conversions using exchange-rate data; converted amounts are estimates.
 
+## Cloudflare Zaraz analytics
+
+The site emits two privacy-limited Zaraz events when Zaraz is enabled for the domain:
+
+- `bme_page_view` with only the public `page_path`.
+- `bme_contact_click` with only the public `page_path` and a `channel` value of `whatsapp`, `email`, or `phone`.
+
+Tracking is skipped on member account, authentication, payment, and admin routes. Event payloads never include query strings, link text, member details, cart contents, attendance, workout data, or payment values. Contact clicks count a click, not a completed message, call, or email. If Zaraz is not enabled or unavailable, the site continues normally and sends no events.
+
+To receive analytics, open **Cloudflare → Zaraz → Third-party tools**, add the analytics destination BME chooses, and configure event triggers for `bme_page_view` and `bme_contact_click`. Map `page_path` and `channel` only; do not enable automatic collection of account or sensitive form data. Confirm the destination's consent and privacy settings before enabling it for visitors. Code changes alone do not enable Zaraz or create an analytics destination.
+
 ## Paystack test checkout
 
 Run `supabase/paystack-test-payments.sql` after `supabase/member-memberships.sql`. The migration allows Paystack payment records and keeps paid, pending, and failed states in the member's payment history. The Paystack integration accepts **test secret keys only** (`sk_test_...`); live keys are rejected. Set `PAYSTACK_TEST_MODE_ENABLED=true`, `PAYSTACK_SECRET_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as server-only environment variables in `.env.local` for local work or in Vercel Preview for testing. Do not enable these in Production. Never prefix secrets with `NEXT_PUBLIC_`, commit their values, or send secret keys in chat.
